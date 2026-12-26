@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "node --env-file=.env --watch src/server.js",
     "start": "node --env-file=.env src/server.js",
-    "migrate": "node --env-file=.env scripts/migrate.js"
+    "migrate": "node --env-file=.env scripts/migrate.js",
+    "test": "node --env-file=.env --test"
   },
   "license": "UNLICENSED",
   "dependencies": {

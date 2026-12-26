@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { pool } from './config/db.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { csrfSync } from 'csrf-sync';
+import { requirePermission } from './middleware/permissions.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -60,4 +61,8 @@ app.get('/health', async (req, res) => {
     console.error(error.message);
     res.status(503).json({ status: 'database unavailable' });
   }
+});
+
+app.get('/institutions/:institutionId/manage', requirePermission('role.assign'), (req, res) => {
+  res.send('You may manage this institution.');
 });
