@@ -60,3 +60,20 @@ export async function verifyUser(contact, code) {
   );
   return true;
 }
+
+// Used when no account matches, so both cases take a similar time
+const dummyHash = await hash('not-a-real-password');
+
+export async function findSignIn(contact, password) {
+  const value = contact.includes('@')
+    ? contact.trim().toLowerCase()
+    : contact.replace(/\s/g, '');
+  const { rows } = await pool.query(
+    `SELECT id, password_hash FROM users
+     WHERE (lower(email) = $1 OR phone = $1)
+       AND status = 'active' AND verified_at IS NOT NULL`,
+    [value],
+  );
+  const ok = await verify(rows[0]?.password_hash ?? dummyHash, password);
+  return ok && rows[0] ? rows[0].id : null;
+}

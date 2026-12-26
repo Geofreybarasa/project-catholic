@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Sign in</h1></header>
+  <main>
+    <% if (error) { %><p class="errors" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/login">
+      <label for="contact">Email or phone</label>
+      <input id="contact" name="contact" required value="<%= contact %>">
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>
