@@ -13,7 +13,8 @@
   <div class="card">
     <h2><%= record.full_name %></h2>
     <p>Parish: <%= record.parish %><br>
-    Church: <%= record.outstation || 'Main church' %></p>
+    Church: <%= record.outstation || 'Main church' %><br>
+    Groups: <%= record.groups || 'none yet' %></p>
   </div>
 <% } else if (!roles.length) { %>
   <p>Your account is not linked to a parish yet.</p>

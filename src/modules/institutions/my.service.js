@@ -18,7 +18,10 @@ export async function myInstitutions(userId) {
 
 export function myRecord(userId) {
   return withScope({ userId }, async (db) => (await db.query(
-    `SELECT p.full_name, i.name AS parish, o.name AS outstation
+    `SELECT p.full_name, i.name AS parish, o.name AS outstation,
+       (SELECT string_agg(u.name || ' (' || g.role || ')', ', ' ORDER BY u.name)
+        FROM group_memberships g JOIN parish_units u ON u.id = g.unit_id
+        WHERE g.person_id = p.id AND g.left_on IS NULL) AS groups
      FROM people p
      JOIN institutions i ON i.id = p.parish_id
      LEFT JOIN parish_units o ON o.id = p.outstation_id
