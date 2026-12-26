@@ -12,6 +12,7 @@
     <p>Enter your email or phone and the 6-digit code. It lasts 10 minutes.</p>
     <% if (error) { %><p class="errors" role="alert"><%= error %></p><% } %>
     <form method="post" action="/verify">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
       <label for="contact">Email or phone</label>
       <input id="contact" name="contact" required value="<%= contact %>">
 

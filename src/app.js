@@ -5,10 +5,14 @@ import connectPgSimple from 'connect-pg-simple';
 import { fileURLToPath } from 'node:url';
 import { pool } from './config/db.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { csrfSync } from 'csrf-sync';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
 const PgStore = connectPgSimple(session);
+const { csrfSynchronisedProtection, generateToken } = csrfSync({
+  getTokenFromRequest: (req) => req.body?._csrf,
+});
 
 export const app = express();
 
@@ -29,6 +33,12 @@ app.use(session({
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   },
 }));
+app.use(express.urlencoded({ extended: false }));
+app.use(csrfSynchronisedProtection);
+app.use((req, res, next) => {
+  res.locals.csrfToken = () => generateToken(req);
+  next();
+});
 app.use(authRoutes);
 
 app.get('/', (req, res) => {
@@ -36,7 +46,10 @@ app.get('/', (req, res) => {
     return res.send('<p>Mkatoliki is running</p><a href="/login">Sign in</a>');
   }
   res.send(`<p>You are signed in</p>
-    <form method="post" action="/logout"><button type="submit">Sign out</button></form>`);
+  <form method="post" action="/logout">
+    <input type="hidden" name="_csrf" value="${res.locals.csrfToken()}">
+    <button type="submit">Sign out</button>
+  </form>`);
 });
 
 app.get('/health', async (req, res) => {
