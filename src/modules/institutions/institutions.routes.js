@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requirePermission } from '../../middleware/permissions.js';
 import { inviteNationalSecretary, createChild, listChildren, childTypeOf } from './invitations.service.js';
+import { myInstitutions } from './my.service.js';
 
 export const institutionRoutes = Router();
 const path = '/institutions/:institutionId/invite-national';
@@ -59,4 +60,9 @@ institutionRoutes.post(childrenPath, requirePermission('institution.create'), as
     if (error.code === '23505') return showChildren(req, res, 409, 'That email already has an account.');
     throw error;
   }
+});
+
+institutionRoutes.get('/my', async (req, res) => {
+  if (!req.session.userId) return res.redirect('/login');
+  res.render('my', { roles: await myInstitutions(req.session.userId) });
 });

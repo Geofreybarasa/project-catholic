@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { pool } from './config/db.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { csrfSync } from 'csrf-sync';
-import { requirePermission } from './middleware/permissions.js';
 import { institutionRoutes } from './modules/institutions/institutions.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -45,14 +44,7 @@ app.use(authRoutes);
 app.use(institutionRoutes);
 
 app.get('/', (req, res) => {
-  if (!req.session.userId) {
-    return res.send('<p>Mkatoliki is running</p><a href="/login">Sign in</a>');
-  }
-  res.send(`<p>You are signed in</p>
-  <form method="post" action="/logout">
-    <input type="hidden" name="_csrf" value="${res.locals.csrfToken()}">
-    <button type="submit">Sign out</button>
-  </form>`);
+  res.redirect(req.session.userId ? '/my' : '/login');
 });
 
 app.get('/health', async (req, res) => {
@@ -65,6 +57,3 @@ app.get('/health', async (req, res) => {
   }
 });
 
-app.get('/institutions/:institutionId/manage', requirePermission('role.assign'), (req, res) => {
-  res.send('You may manage this institution.');
-});

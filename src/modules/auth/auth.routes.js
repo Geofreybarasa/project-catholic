@@ -59,7 +59,7 @@ authRoutes.post('/login', limit(), urlencoded({ extended: false }), async (req, 
   req.session.regenerate((error) => {
     if (error) return next(error);
     req.session.userId = userId;
-    res.redirect('/');
+    res.redirect('/my');
   });
 });
 
