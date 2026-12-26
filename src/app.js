@@ -7,6 +7,7 @@ import { pool } from './config/db.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { csrfSync } from 'csrf-sync';
 import { institutionRoutes } from './modules/institutions/institutions.routes.js';
+import { unitRoutes } from './modules/parishes/units.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -42,6 +43,7 @@ app.use((req, res, next) => {
 });
 app.use(authRoutes);
 app.use(institutionRoutes);
+app.use(unitRoutes);
 
 app.get('/', (req, res) => {
   res.redirect(req.session.userId ? '/my' : '/login');

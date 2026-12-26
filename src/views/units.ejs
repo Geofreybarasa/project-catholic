@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parish groups | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Outstations and groups</h1></header>
+  <main>
+    <p><a href="/my">Back to My institution</a></p>
+    <% if (message) { %><p role="status"><%= message %></p><% } %>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <option value="outstation">Outstation</option>
+        <option value="jumuiya">Jumuiya</option>
+        <option value="choir">Choir</option>
+        <option value="other">Church group (CMA, CWA, Youth, PMC)</option>
+      </select>
+      <label for="name">Name</label>
+      <input id="name" name="name" required minlength="2" maxlength="120">
+      <label for="outstationId">Where (ignored for an outstation)</label>
+      <select id="outstationId" name="outstationId">
+        <option value="">Main church</option>
+        <% units.filter((u) => u.type === 'outstation').forEach((u) => { %>
+          <option value="<%= u.id %>"><%= u.name %></option>
+        <% }) %>
+      </select>
+      <button type="submit">Add</button>
+    </form>
+    <ul>
+      <% units.forEach((u) => { %>
+        <li><%= u.name %> (<%= u.type === 'other' ? 'church group' : u.type %>, <%= u.outstation || (u.type === 'outstation' ? 'parish' : 'main church') %>)</li>
+      <% }) %>
+    </ul>
+  </main>
+</body>
+</html>
