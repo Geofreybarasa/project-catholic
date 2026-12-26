@@ -1,0 +1,25 @@
+<%- include('partials/panel-top', { title: parish.name, active: 'home' }) %>
+<div class="toolbar">
+  <form class="search" method="get" action="/institutions/<%= parishId %>/people" role="search">
+    <input name="q" aria-label="Search members" placeholder="Search by name, phone or Zaka card">
+    <button type="submit">Search</button>
+  </form>
+  <a class="button" href="/institutions/<%= parishId %>/people/new">+ Add member</a>
+</div>
+<div class="stats">
+  <% [['Members', counts.members], ['Households', counts.households], ['Jumuiyas', counts.jumuiyas], ['Invites pending', counts.invites]].forEach(([label, value]) => { %>
+    <div class="card stat"><span><%= label %></span><strong><%= value %></strong></div>
+  <% }) %>
+</div>
+<div class="card">
+  <h2>Recently added</h2>
+  <% if (!recent.length) { %><p class="hint">No members yet. Start with “Add member”.</p><% } %>
+  <% recent.forEach((p) => { %>
+    <div class="row">
+      <span><%= p.full_name %></span>
+      <span class="hint"><%= p.jumuiya || 'No Jumuiya yet' %></span>
+      <a href="/institutions/<%= parishId %>/people?q=<%= encodeURIComponent(p.full_name) %>">Open</a>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/panel-bottom') %>

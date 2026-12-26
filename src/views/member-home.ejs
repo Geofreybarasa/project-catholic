@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/member.css">
+</head>
+<body>
+  <% const links = [['#home', 'Home'], ['#announcements', 'Announcements'], ['#mass', 'Mass times'], ['#groups', 'My groups'], ['#sacraments', 'My sacraments']]; %>
+  <details class="mobile-menu glass">
+    <summary><strong class="gold">Mkatoliki</strong><span aria-label="Menu">☰</span></summary>
+    <% links.forEach(([href, label]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
+  </details>
+  <div class="layout">
+    <nav class="side glass" aria-label="Member menu">
+      <strong class="brand">Mkatoliki</strong>
+      <% links.forEach(([href, label]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
+      <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
+    </nav>
+    <main id="home">
+      <h1>Welcome, <%= record.full_name.split(' ')[0] %></h1>
+      <p class="sub"><%= record.parish %> · <%= record.outstation || 'Main church' %></p>
+      <section class="glass" id="announcements">
+        <h2>Announcements</h2>
+        <div class="placeholder">No announcements yet. News from your parish will appear here.</div>
+      </section>
+      <section class="glass"><h2>News from the diocese</h2><p>Nothing new yet.</p></section>
+    </main>
+    <aside>
+      <section class="glass" id="mass"><h2>Mass times</h2><p>Your parish has not added Mass times yet.</p></section>
+      <section class="glass" id="groups"><h2>My groups</h2>
+        <% if (!record.groups.length) { %><p>You are not in a group yet.</p><% } %>
+        <% record.groups.forEach((g) => { %><p><strong><%= g.name %></strong><br><span class="gold"><%= g.role %></span></p><% }) %>
+      </section>
+      <section class="glass" id="sacraments"><h2>My sacraments</h2>
+        <% if (!record.sacraments.length) { %><p>None recorded yet.</p><% } %>
+        <% record.sacraments.forEach((s) => { %><p><strong><%= s.type.replaceAll('_', ' ') %></strong><br><%= s.parish_name %> · <%= s.date || 'date unknown' %></p><% }) %>
+      </section>
+    </aside>
+  </div>
+</body>
+</html>

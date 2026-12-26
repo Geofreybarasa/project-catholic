@@ -7,8 +7,8 @@ const path = '/institutions/:institutionId/units';
 const TYPES = ['outstation', 'jumuiya', 'choir', 'other'];
 
 async function show(req, res, status, message) {
-  const units = await listUnits(Number(req.params.institutionId));
-  res.status(status).render('units', { message, units });
+  const parishId = Number(req.params.institutionId);
+  res.status(status).render('units', { message, parishId, units: await listUnits(parishId) });
 }
 
 unitRoutes.get(path, requirePermission('parish.edit'), (req, res) => show(req, res, 200, ''));

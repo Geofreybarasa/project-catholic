@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/panel.css">
+</head>
+<body class="panel">
+  <% const base = '/institutions/' + parishId; %>
+  <nav class="menu" aria-label="Parish menu">
+    <strong class="brand">Mkatoliki</strong>
+    <% [['home', 'Home', '/my'], ['members', 'Members', base + '/people'],
+        ['add', 'Add member', base + '/people/new'], ['groups', 'Groups', base + '/units']].forEach(([key, label, href]) => { %>
+      <a href="<%= href %>" <%- key === active ? 'aria-current="page"' : '' %>><%= label %></a>
+    <% }) %>
+    <% ['Zaka', 'Announcements', 'Settings'].forEach((label) => { %>
+      <span class="soon"><%= label %> <small>soon</small></span>
+    <% }) %>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <button type="submit">Sign out</button>
+    </form>
+  </nav>
+  <main>
+    <h1><%= title %></h1>

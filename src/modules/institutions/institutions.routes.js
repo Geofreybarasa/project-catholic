@@ -2,25 +2,40 @@ import { Router } from 'express';
 import { requirePermission } from '../../middleware/permissions.js';
 import { inviteNationalSecretary, createChild, listChildren, childTypeOf } from './invitations.service.js';
 import { myInstitutions, myRecord } from './my.service.js';
+import { parishSummary } from '../membership/people.service.js';
 
 export const institutionRoutes = Router();
-const path = '/institutions/:institutionId/invite-national';
+const invitePath = '/institutions/:institutionId/invite-national';
+const childrenPath = '/institutions/:institutionId/children';
+const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const logInvite = (token) => {
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`Invitation: http://localhost:${process.env.PORT || 3000}/invite/${token}`);
+  }
+};
 
-institutionRoutes.get(path, requirePermission('role.assign'), (req, res) => {
+institutionRoutes.get('/my', async (req, res) => {
+  if (!req.session.userId) return res.redirect('/login');
+  const roles = await myInstitutions(req.session.userId);
+  const parishRole = roles.find((r) => r.type === 'parish' && r.role === 'parish_secretary');
+  if (parishRole) {
+    return res.render('parish-home', { ...(await parishSummary(parishRole.id)), parishId: parishRole.id });
+  }
+  const record = await myRecord(req.session.userId);
+  if (record && !roles.length) return res.render('member-home', { record });
+  res.render('my', { roles, record: undefined });
+});
+
+institutionRoutes.get(invitePath, requirePermission('role.assign'), (req, res) => {
   res.render('invite', { message: '' });
 });
 
-institutionRoutes.post(path, requirePermission('role.assign'), async (req, res) => {
+institutionRoutes.post(invitePath, requirePermission('role.assign'), async (req, res) => {
   const email = String(req.body?.email ?? '').trim().toLowerCase();
   const show = (status, message) => res.status(status).render('invite', { message });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show(400, 'Enter a valid email address.');
-
+  if (!validEmail(email)) return show(400, 'Enter a valid email address.');
   try {
-    const token = await inviteNationalSecretary(email, Number(req.params.institutionId));
-    // Only while building. Later this will be emailed.
-    if (process.env.NODE_ENV !== 'production') {
-      console.log(`Invitation: http://localhost:${process.env.PORT || 3000}/invite/${token}`);
-    }
+    logInvite(await inviteNationalSecretary(email, Number(req.params.institutionId)));
     show(200, 'Invitation created.');
   } catch (error) {
     if (error.message === 'NOT_ALLOWED') return show(409, 'There is already a national secretary, or this is not the national level.');
@@ -28,8 +43,6 @@ institutionRoutes.post(path, requirePermission('role.assign'), async (req, res) 
     throw error;
   }
 });
-
-const childrenPath = '/institutions/:institutionId/children';
 
 async function showChildren(req, res, status, message) {
   const id = Number(req.params.institutionId);
@@ -44,28 +57,17 @@ institutionRoutes.get(childrenPath, requirePermission('institution.create'),
 institutionRoutes.post(childrenPath, requirePermission('institution.create'), async (req, res) => {
   const name = String(req.body?.name ?? '').trim();
   const email = String(req.body?.email ?? '').trim().toLowerCase();
-  if (name.length < 3 || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (name.length < 3 || name.length > 120 || !validEmail(email)) {
     return showChildren(req, res, 400, 'Enter a name and a valid email address.');
   }
   try {
-    const token = await createChild({
+    logInvite(await createChild({
       parentId: Number(req.params.institutionId), name, email, actorId: req.session.userId,
-    });
-    if (process.env.NODE_ENV !== 'production') {
-      console.log(`Invitation: http://localhost:${process.env.PORT || 3000}/invite/${token}`);
-    }
+    }));
     await showChildren(req, res, 200, 'Created and invitation made.');
   } catch (error) {
     if (error.message === 'EXISTS') return showChildren(req, res, 409, 'That name already exists here.');
     if (error.code === '23505') return showChildren(req, res, 409, 'That email already has an account.');
     throw error;
   }
-});
-
-institutionRoutes.get('/my', async (req, res) => {
-  if (!req.session.userId) return res.redirect('/login');
-  res.render('my', {
-  roles: await myInstitutions(req.session.userId),
-  record: await myRecord(req.session.userId),
-});
 });

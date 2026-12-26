@@ -1,0 +1,40 @@
+body.panel { display: flex; min-height: 100vh; }
+.panel .menu { width: 240px; flex-shrink: 0; background: var(--color-primary); color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.panel .brand { font-size: 22px; padding: 0 12px 14px; }
+.panel .menu a, .panel .menu .soon { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; }
+.panel .menu .soon { opacity: .6; }
+.panel .menu a[aria-current="page"] { background: #fff; color: var(--color-primary); font-weight: 700; }
+.panel .menu form { margin-top: auto; }
+.panel .menu button { border: 1px solid #fff; min-height: 44px; }
+.panel main { flex: 1; min-width: 0; max-width: 1040px; margin: 0; padding: 28px; }
+.panel h1 { margin-top: 0; }
+.panel h2 { font-size: 18px; margin: 0 0 8px; }
+.toolbar { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.toolbar .search { flex: 1; min-width: 240px; flex-direction: row; }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 8px; background: var(--color-primary); color: #fff; font-weight: 600; text-decoration: none; }
+.panel .search button { padding: 0 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.stat strong { display: block; font-size: 32px; color: var(--color-primary); }
+.row { display: grid; grid-template-columns: 2fr 2fr auto; gap: 12px; padding: 12px 0; border-top: 1px solid #e6eaef; }
+.person summary { cursor: pointer; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 32px; }
+form.inline { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; }
+form.inline select { width: auto; }
+form.inline button { padding: 0 16px; }
+.pager { display: flex; justify-content: space-between; }
+
+/* Phone: the side menu becomes a bottom bar */
+@media (max-width: 760px) {
+  body.panel { display: block; }
+  .panel .menu { position: fixed; inset: auto 0 0 0; width: auto; height: auto; flex-direction: row; padding: 6px; z-index: 10; gap: 2px; }
+  .panel .brand, .panel .menu .soon { display: none; }
+  .panel .menu a, .panel .menu form { flex: 1; justify-content: center; text-align: center; margin: 0; padding: 0 2px; font-size: 13px; }
+  .panel .menu button { width: 100%; font-size: 13px; }
+  .panel main { padding: 16px 16px 90px; }
+  .row { grid-template-columns: 1fr auto; }
+  .row .hint { display: none; }
+}
+
+/* Gold text on hover or tap */
+.panel .menu a:not([aria-current]):hover, .panel .menu a:not([aria-current]):active,
+.panel button:hover, .panel button:active,
+.panel .button:hover, .panel .button:active { color: #f4c76b; }

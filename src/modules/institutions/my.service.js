@@ -10,20 +10,26 @@ export async function myInstitutions(userId) {
      JOIN institutions i ON i.id = a.institution_id
      WHERE a.user_id = $1 AND a.unit_id IS NULL
        AND a.starts_at <= now() AND (a.ends_at IS NULL OR a.ends_at > now())
-     ORDER BY i.name`,
-    [userId],
-  );
+     ORDER BY i.name`, [userId]);
   return rows;
 }
 
+// Row-level security lets a member read only their own records
 export function myRecord(userId) {
-  return withScope({ userId }, async (db) => (await db.query(
-    `SELECT p.full_name, i.name AS parish, o.name AS outstation,
-       (SELECT string_agg(u.name || ' (' || g.role || ')', ', ' ORDER BY u.name)
-        FROM group_memberships g JOIN parish_units u ON u.id = g.unit_id
-        WHERE g.person_id = p.id AND g.left_on IS NULL) AS groups
-     FROM people p
-     JOIN institutions i ON i.id = p.parish_id
-     LEFT JOIN parish_units o ON o.id = p.outstation_id
-     WHERE p.user_id = $1`, [userId])).rows[0]);
+  return withScope({ userId }, async (db) => {
+    const record = (await db.query(
+      `SELECT p.id, p.full_name, i.name AS parish, o.name AS outstation
+       FROM people p
+       JOIN institutions i ON i.id = p.parish_id
+       LEFT JOIN parish_units o ON o.id = p.outstation_id
+       WHERE p.user_id = $1`, [userId])).rows[0];
+    if (!record) return undefined;
+    record.groups = (await db.query(
+      `SELECT u.name, g.role FROM group_memberships g JOIN parish_units u ON u.id = g.unit_id
+       WHERE g.person_id = $1 AND g.left_on IS NULL ORDER BY u.name`, [record.id])).rows;
+    record.sacraments = (await db.query(
+      `SELECT type, parish_name, to_char(administered_on, 'DD Mon YYYY') AS date
+       FROM sacrament_records WHERE person_id = $1 ORDER BY administered_on`, [record.id])).rows;
+    return record;
+  });
 }
