@@ -1,7 +1,7 @@
 import { Router, urlencoded } from 'express';
-import { registerSchema } from './auth.schema.js';
-import { registerUser, verifyUser, findSignIn } from './auth.service.js';
 import { rateLimit } from 'express-rate-limit';
+import { registerSchema, passwordRule } from './auth.schema.js';
+import { registerUser, verifyUser, findSignIn, acceptInvitation } from './auth.service.js';
 
 export const authRoutes = Router();
 
@@ -73,4 +73,20 @@ authRoutes.post('/logout', (req, res, next) => {
     });
     res.redirect('/login');
   });
+});
+
+authRoutes.get('/invite/:token', (req, res) => {
+  res.render('accept', { errors: [] });
+});
+
+authRoutes.post('/invite/:token', limit(), async (req, res) => {
+  const result = passwordRule.safeParse(req.body?.password);
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => issue.message);
+    return res.status(400).render('accept', { errors });
+  }
+  if (!(await acceptInvitation(req.params.token, result.data))) {
+    return res.status(400).render('accept', { errors: ['This invitation has expired or was already used.'] });
+  }
+  res.redirect('/login');
 });

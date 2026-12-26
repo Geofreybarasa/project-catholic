@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, createHash } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
 import { pool } from '../../config/db.js';
 
@@ -76,4 +76,21 @@ export async function findSignIn(contact, password) {
   );
   const ok = await verify(rows[0]?.password_hash ?? dummyHash, password);
   return ok && rows[0] ? rows[0].id : null;
+}
+
+export async function acceptInvitation(token, password) {
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const passwordHash = await hash(password);
+  // Uses the invitation and activates the account in one statement
+  const { rowCount } = await pool.query(
+    `WITH used AS (
+       UPDATE user_tokens SET used_at = now()
+       WHERE token_hash = $1 AND purpose = 'invite'
+         AND used_at IS NULL AND expires_at > now()
+       RETURNING user_id)
+     UPDATE users SET password_hash = $2, status = 'active', verified_at = now()
+     WHERE id IN (SELECT user_id FROM used) AND status = 'invited'`,
+    [tokenHash, passwordHash],
+  );
+  return rowCount === 1;
 }

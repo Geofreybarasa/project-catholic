@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set your password | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Set your password</h1></header>
+  <main>
+    <% errors.forEach((message) => { %><p class="errors" role="alert"><%= message %></p><% }) %>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <label for="password">New password</label>
+      <input id="password" name="password" type="password" required autocomplete="new-password">
+      <small>At least 12 characters, with a capital letter, a small letter and a symbol.</small>
+      <button type="submit">Save password</button>
+    </form>
+  </main>
+</body>
+</html>
