@@ -84,12 +84,19 @@ export async function acceptInvitation(token, password) {
   // Uses the invitation and activates the account in one statement
   const { rowCount } = await pool.query(
     `WITH used AS (
-       UPDATE user_tokens SET used_at = now()
-       WHERE token_hash = $1 AND purpose = 'invite'
-         AND used_at IS NULL AND expires_at > now()
-       RETURNING user_id)
-     UPDATE users SET password_hash = $2, status = 'active', verified_at = now()
-     WHERE id IN (SELECT user_id FROM used) AND status = 'invited'`,
+  UPDATE user_tokens SET used_at = now()
+  WHERE token_hash = $1 AND purpose = 'invite'
+    AND used_at IS NULL AND expires_at > now()
+  RETURNING user_id),
+activated AS (
+  UPDATE users SET password_hash = $2, status = 'active', verified_at = now()
+  WHERE id IN (SELECT user_id FROM used) AND status = 'invited'
+  RETURNING id),
+opened AS (
+  UPDATE workspaces SET status = 'active'
+  WHERE institution_id IN (SELECT institution_id FROM role_assignments
+                           WHERE user_id IN (SELECT id FROM activated)))
+SELECT id FROM activated`,
     [tokenHash, passwordHash],
   );
   return rowCount === 1;

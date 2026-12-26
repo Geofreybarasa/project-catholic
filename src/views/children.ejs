@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create <%= childType %> | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Create <%= childType %></h1></header>
+  <main>
+    <% if (message) { %><p role="status"><%= message %></p><% } %>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <label for="name">Name of the <%= childType %></label>
+      <input id="name" name="name" required minlength="3" maxlength="120">
+      <label for="email">Secretary's work email</label>
+      <input id="email" name="email" type="email" required>
+      <button type="submit">Create and invite</button>
+    </form>
+    <h2>Already created</h2>
+    <ul>
+      <% children.forEach((c) => { %><li><%= c.name %> (<%= c.status %>)</li><% }) %>
+    </ul>
+  </main>
+</body>
+</html>
