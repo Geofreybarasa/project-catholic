@@ -6,3 +6,4 @@ form { display: flex; flex-direction: column; gap: 8px; }
 input:not([type="checkbox"]) { min-height: 44px; padding: 0 12px; border: 1px solid var(--color-input-border); border-radius: 8px; font: inherit; }
 .check { display: flex; gap: 8px; margin: 8px 0; }
 button { min-height: 48px; border: 0; border-radius: 8px; background: var(--color-primary); color: #fff; font: inherit; font-weight: 600; }
+.errors { color: #b3261e; }
