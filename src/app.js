@@ -1,16 +1,34 @@
 import express from 'express';
 import helmet from 'helmet';
-import { pool } from './config/db.js';
+import session from 'express-session';
+import connectPgSimple from 'connect-pg-simple';
 import { fileURLToPath } from 'node:url';
+import { pool } from './config/db.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+
+const path = (p) => fileURLToPath(new URL(p, import.meta.url));
+const production = process.env.NODE_ENV === 'production';
+const PgStore = connectPgSimple(session);
 
 export const app = express();
 
-app.use(helmet());
-
 app.set('view engine', 'ejs');
-app.set('views', fileURLToPath(new URL('./views', import.meta.url)));
-app.use(express.static(fileURLToPath(new URL('./public', import.meta.url))));
+app.set('views', path('./views'));
+app.use(helmet());
+app.use(express.static(path('./public')));
+app.use(session({
+  store: new PgStore({ pool }),
+  name: production ? '__Host-sid' : 'sid',
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: production,
+    sameSite: 'lax',
+    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+  },
+}));
 app.use(authRoutes);
 
 app.get('/', (req, res) => {
