@@ -1,6 +1,6 @@
 import { Router, urlencoded } from 'express';
 import { registerSchema } from './auth.schema.js';
-import { registerUser } from './auth.service.js';
+import { registerUser, verifyUser } from './auth.service.js';
 
 export const authRoutes = Router();
 
@@ -18,5 +18,19 @@ authRoutes.post('/register', urlencoded({ extended: false }), async (req, res) =
   }
 
   await registerUser(result.data);
-  res.send('Thank you. Your details have been received.');
+  res.render('verify', { error: '', contact: result.data.email || result.data.phone });
+});
+
+authRoutes.get('/verify', (req, res) => {
+  res.render('verify', { error: '', contact: '' });
+});
+
+authRoutes.post('/verify', urlencoded({ extended: false }), async (req, res) => {
+  const contact = String(req.body?.contact ?? '');
+  const code = String(req.body?.code ?? '').trim();
+
+  if (await verifyUser(contact, code)) {
+    return res.send('Your account is verified.');
+  }
+  res.status(400).render('verify', { error: 'That code is wrong or has expired.', contact });
 });

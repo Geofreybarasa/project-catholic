@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify account | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Verify account</h1></header>
+  <main>
+    <p>Enter your email or phone and the 6-digit code. It lasts 10 minutes.</p>
+    <% if (error) { %><p class="errors" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/verify">
+      <label for="contact">Email or phone</label>
+      <input id="contact" name="contact" required value="<%= contact %>">
+
+      <label for="code">Code</label>
+      <input id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+
+      <button type="submit">Verify</button>
+    </form>
+  </main>
+</body>
+</html>
