@@ -22,6 +22,7 @@
       <% } %>
       <% if (item.type === 'parish' && item.role === 'parish_secretary') { %>
         <p><a href="/institutions/<%= item.id %>/units">Outstations and groups</a></p>
+        <p><a href="/institutions/<%= item.id %>/people">Members</a></p>
       <% } %>
     <% }) %>
     <form method="post" action="/logout">
