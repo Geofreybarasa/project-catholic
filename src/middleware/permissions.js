@@ -7,7 +7,7 @@ export async function hasPermission(userId, permission, institutionId) {
      JOIN role_permissions p ON p.role_id = a.role_id
      JOIN users u ON u.id = a.user_id
      WHERE a.user_id = $1 AND p.permission = $2 AND u.status = 'active'
-       AND (a.institution_id = $3 OR r.name = 'platform_admin')
+       AND a.institution_id = $3
        AND a.unit_id IS NULL
        AND a.starts_at <= now() AND (a.ends_at IS NULL OR a.ends_at > now())`,
     [userId, permission, institutionId],
