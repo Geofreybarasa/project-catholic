@@ -1,14 +1,22 @@
 import { Router, urlencoded } from 'express';
 import { registerSchema } from './auth.schema.js';
 import { registerUser, verifyUser, findSignIn } from './auth.service.js';
+import { rateLimit } from 'express-rate-limit';
 
 export const authRoutes = Router();
+
+// 10 tries in 15 minutes from one network address
+const limit = () => rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: 'Too many attempts. Please wait 15 minutes and try again.',
+});
 
 authRoutes.get('/register', (req, res) => {
   res.render('register', { errors: [], values: {} });
 });
 
-authRoutes.post('/register', urlencoded({ extended: false }), async (req, res) => {
+authRoutes.post('/register', limit(), urlencoded({ extended: false }), async (req, res) => {
   const values = req.body ?? {};
   const result = registerSchema.safeParse(values);
 
@@ -25,7 +33,7 @@ authRoutes.get('/verify', (req, res) => {
   res.render('verify', { error: '', contact: '' });
 });
 
-authRoutes.post('/verify', urlencoded({ extended: false }), async (req, res) => {
+authRoutes.post('/verify', limit(), urlencoded({ extended: false }), async (req, res) => {
   const contact = String(req.body?.contact ?? '');
   const code = String(req.body?.code ?? '').trim();
 
@@ -39,7 +47,7 @@ authRoutes.get('/login', (req, res) => {
   res.render('login', { error: '', contact: '' });
 });
 
-authRoutes.post('/login', urlencoded({ extended: false }), async (req, res, next) => {
+authRoutes.post('/login', limit(), urlencoded({ extended: false }), async (req, res, next) => {
   const contact = String(req.body?.contact ?? '');
   const password = String(req.body?.password ?? '');
   const userId = await findSignIn(contact, password);
