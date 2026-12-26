@@ -9,9 +9,15 @@
 <body>
   <header><h1>My institution</h1></header>
     <main>
-    <% if (!roles.length) { %>
-      <p>Your account is not linked to an institution yet.</p>
-    <% } %>
+    <% if (record) { %>
+  <div class="card">
+    <h2><%= record.full_name %></h2>
+    <p>Parish: <%= record.parish %><br>
+    Church: <%= record.outstation || 'Main church' %></p>
+  </div>
+<% } else if (!roles.length) { %>
+  <p>Your account is not linked to a parish yet.</p>
+<% } %>
     <% roles.forEach((item) => { %>
       <h2><%= item.name %></h2>
       <p>Your role: <%= item.role.replaceAll('_', ' ') %></p>

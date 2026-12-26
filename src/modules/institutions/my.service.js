@@ -1,4 +1,4 @@
-import { pool } from '../../config/db.js';
+import { pool, withScope } from '../../config/db.js';
 
 export async function myInstitutions(userId) {
   const { rows } = await pool.query(
@@ -14,4 +14,13 @@ export async function myInstitutions(userId) {
     [userId],
   );
   return rows;
+}
+
+export function myRecord(userId) {
+  return withScope({ userId }, async (db) => (await db.query(
+    `SELECT p.full_name, i.name AS parish, o.name AS outstation
+     FROM people p
+     JOIN institutions i ON i.id = p.parish_id
+     LEFT JOIN parish_units o ON o.id = p.outstation_id
+     WHERE p.user_id = $1`, [userId])).rows[0]);
 }

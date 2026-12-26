@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requirePermission } from '../../middleware/permissions.js';
 import { inviteNationalSecretary, createChild, listChildren, childTypeOf } from './invitations.service.js';
-import { myInstitutions } from './my.service.js';
+import { myInstitutions, myRecord } from './my.service.js';
 
 export const institutionRoutes = Router();
 const path = '/institutions/:institutionId/invite-national';
@@ -64,5 +64,8 @@ institutionRoutes.post(childrenPath, requirePermission('institution.create'), as
 
 institutionRoutes.get('/my', async (req, res) => {
   if (!req.session.userId) return res.redirect('/login');
-  res.render('my', { roles: await myInstitutions(req.session.userId) });
+  res.render('my', {
+  roles: await myInstitutions(req.session.userId),
+  record: await myRecord(req.session.userId),
+});
 });
