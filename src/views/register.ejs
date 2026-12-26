@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Create account</h1></header>
+  <main>
+    <form method="post" action="/register">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email">
+
+      <label for="phone">Phone (if you have no email)</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel">
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" minlength="12" required autocomplete="new-password">
+      <small>At least 12 characters, with a capital letter, a small letter and a symbol.</small>
+
+      <label class="check"><input name="consent" type="checkbox" required> I am 18 or over and agree to my details being stored.</label>
+
+      <button type="submit">Create account</button>
+    </form>
+  </main>
+</body>
+</html>
