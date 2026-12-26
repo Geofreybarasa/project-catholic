@@ -32,7 +32,11 @@ app.use(session({
 app.use(authRoutes);
 
 app.get('/', (req, res) => {
-  res.send(req.session.userId ? 'You are signed in' : 'Mkatoliki is running');
+  if (!req.session.userId) {
+    return res.send('<p>Mkatoliki is running</p><a href="/login">Sign in</a>');
+  }
+  res.send(`<p>You are signed in</p>
+    <form method="post" action="/logout"><button type="submit">Sign out</button></form>`);
 });
 
 app.get('/health', async (req, res) => {

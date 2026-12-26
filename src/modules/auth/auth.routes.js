@@ -54,3 +54,15 @@ authRoutes.post('/login', urlencoded({ extended: false }), async (req, res, next
     res.redirect('/');
   });
 });
+
+authRoutes.post('/logout', (req, res, next) => {
+  // Remove the session from the database and the browser
+  req.session.destroy((error) => {
+    if (error) return next(error);
+    res.clearCookie(process.env.NODE_ENV === 'production' ? '__Host-sid' : 'sid', {
+      path: '/',
+      secure: process.env.NODE_ENV === 'production',
+    });
+    res.redirect('/login');
+  });
+});
