@@ -82,6 +82,7 @@
       <div class="card">
         <strong><%= p.full_name %></strong><br>
         <span class="hint"><%= p.household || 'No household' %> · Father: <%= p.father || 'not recorded' %> · Mother: <%= p.mother || 'not recorded' %></span>
+        <p><a href="people/<%= p.id %>/sacraments">Sacraments</a></p>
         <p>Groups: <%= p.groups || 'none' %></p>
 <form method="post" action="people/<%= p.id %>/groups">
   <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
