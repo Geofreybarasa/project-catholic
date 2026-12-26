@@ -82,6 +82,17 @@
       <div class="card">
         <strong><%= p.full_name %></strong><br>
         <span class="hint"><%= p.household || 'No household' %> · Father: <%= p.father || 'not recorded' %> · Mother: <%= p.mother || 'not recorded' %></span>
+        <p>Groups: <%= p.groups || 'none' %></p>
+<form method="post" action="people/<%= p.id %>/groups">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <select name="unitId" aria-label="Group" required><option value="">Choose a group</option>
+    <% units.forEach((u) => { %><option value="<%= u.id %>"><%= u.name %> (<%= u.type %>)</option><% }) %>
+  </select>
+  <select name="role" aria-label="Role">
+    <% ['member','chairperson','secretary','treasurer','moderator'].forEach((r) => { %><option value="<%= r %>"><%= r %></option><% }) %>
+  </select>
+  <button type="submit">Add to group</button>
+</form>
         <% if (p.email && !p.user_id) { %>
   <form method="post" action="people/<%= p.id %>/invite">
     <input type="hidden" name="_csrf" value="<%= csrfToken() %>">

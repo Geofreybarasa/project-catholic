@@ -5,6 +5,9 @@ export function listPeople(parishId) {
     people: (await db.query(
       `SELECT p.id, p.full_name, p.standing, p.email, p.user_id,
               f.full_name AS father, m.full_name AS mother
+              , (SELECT string_agg(u.name || ' (' || g.role || ')', ', ' ORDER BY u.name)
+   FROM group_memberships g JOIN parish_units u ON u.id = g.unit_id
+   WHERE g.person_id = p.id AND g.left_on IS NULL) AS groups
        FROM people p
        LEFT JOIN households h ON h.id = p.household_id
        LEFT JOIN people f ON f.id = p.father_id
@@ -15,6 +18,9 @@ export function listPeople(parishId) {
     outstations: (await db.query(
       "SELECT id, name FROM parish_units WHERE parish_id = $1 AND type = 'outstation' ORDER BY name",
       [parishId])).rows,
+      units: (await db.query(
+  "SELECT id, name, type FROM parish_units WHERE parish_id = $1 AND type <> 'outstation' ORDER BY type, name",
+  [parishId])).rows,
   }));
 }
 

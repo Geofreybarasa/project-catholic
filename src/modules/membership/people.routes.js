@@ -3,6 +3,7 @@ import { requirePermission } from '../../middleware/permissions.js';
 import { personSchema } from './people.schema.js';
 import { listPeople, addPerson } from './people.service.js';
 import { inviteMember } from './invite.service.js';
+import { addToGroup } from './groups.service.js';
 
 export const peopleRoutes = Router();
 const path = '/institutions/:institutionId/people';
@@ -39,6 +40,19 @@ peopleRoutes.post(`${path}/:personId/invite`, requirePermission('membership.mana
   } catch (error) {
     if (error.message === 'CANNOT_INVITE') return show(req, res, 400, 'This person needs an email and date of birth, must be 18 or over and not already invited.');
     if (error.code === '23505') return show(req, res, 409, 'That email already has an account.');
+    throw error;
+  }
+});
+
+peopleRoutes.post(`${path}/:personId/groups`, requirePermission('membership.manage'), async (req, res) => {
+  try {
+    await addToGroup(Number(req.params.institutionId), req.session.userId,
+      Number(req.params.personId) || 0, Number(req.body?.unitId) || 0, String(req.body?.role ?? ''));
+    return show(req, res, 200, 'Added to group.');
+  } catch (error) {
+    if (['23503', '23505', '23514'].includes(error.code)) {
+      return show(req, res, 400, 'Could not add. Check the group and role. A person can have only one Jumuiya.');
+    }
     throw error;
   }
 });
