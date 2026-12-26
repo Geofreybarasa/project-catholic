@@ -3,7 +3,7 @@ import { withScope } from '../../config/db.js';
 export function listPeople(parishId) {
   return withScope({ institutionId: parishId }, async (db) => ({
     people: (await db.query(
-      `SELECT p.id, p.full_name, p.standing, h.name AS household,
+      `SELECT p.id, p.full_name, p.standing, p.email, p.user_id,
               f.full_name AS father, m.full_name AS mother
        FROM people p
        LEFT JOIN households h ON h.id = p.household_id

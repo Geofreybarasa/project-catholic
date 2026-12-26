@@ -82,6 +82,12 @@
       <div class="card">
         <strong><%= p.full_name %></strong><br>
         <span class="hint"><%= p.household || 'No household' %> · Father: <%= p.father || 'not recorded' %> · Mother: <%= p.mother || 'not recorded' %></span>
+        <% if (p.email && !p.user_id) { %>
+  <form method="post" action="people/<%= p.id %>/invite">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button type="submit">Invite</button>
+  </form>
+<% } %>
       </div>
     <% }) %>
   </main>
