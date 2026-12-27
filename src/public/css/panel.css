@@ -69,3 +69,13 @@ form.inline.card { align-items: center; justify-content: space-between; }
 .check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
 @media (max-width: 760px) { .panel .menu a, .panel .menu button { font-size: 11px; } }
 .panel main > form > button { margin-bottom: 18px; }
+
+/* Announcements */
+textarea { width: 100%; padding: 12px; border: 1px solid var(--color-input-border); border-radius: 8px; font: inherit; }
+.field.wide { grid-column: 1 / -1; }
+.text { white-space: pre-line; overflow-wrap: anywhere; }
+.thumb { max-width: 240px; border-radius: 8px; margin-top: 8px; }
+@media (max-width: 760px) {
+  .panel .menu { overflow-x: auto; justify-content: flex-start; }
+  .panel .menu a, .panel .menu form { flex: 0 0 auto; padding: 0 10px; }
+}

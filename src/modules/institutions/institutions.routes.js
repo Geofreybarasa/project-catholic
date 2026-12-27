@@ -4,6 +4,7 @@ import { inviteNationalSecretary, createChild, listChildren, childTypeOf } from 
 import { myInstitutions, myRecord } from './my.service.js';
 import { parishSummary } from '../membership/people.service.js';
 import { zakaRoutes } from '../finance/zaka.routes.js';
+import { memberFeed } from '../announcements/announcements.service.js';
 
 export const institutionRoutes = Router();
 institutionRoutes.use(zakaRoutes);
@@ -24,7 +25,7 @@ institutionRoutes.get('/my', async (req, res) => {
     return res.render('parish-home', { ...(await parishSummary(parishRole.id)), parishId: parishRole.id });
   }
   const record = await myRecord(req.session.userId);
-  if (record && !roles.length) return res.render('member-home', { record });
+  if (record && !roles.length) return res.render('member-home', { record, announcements: await memberFeed(req.session.userId) });
   res.render('my', { roles, record: undefined });
 });
 

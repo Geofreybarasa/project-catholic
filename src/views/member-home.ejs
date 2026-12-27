@@ -24,7 +24,7 @@
       <p class="sub"><%= record.parish %> · <%= record.outstation || 'Main church' %></p>
       <section class="glass" id="announcements">
         <h2>Announcements</h2>
-        <div class="placeholder">No announcements yet. News from your parish will appear here.</div>
+        <%- include('partials/announcement-list') %>
       </section>
       <section class="glass"><h2>News from the diocese</h2><p>Nothing new yet.</p></section>
       <section class="glass" id="details"><h2>My details</h2>

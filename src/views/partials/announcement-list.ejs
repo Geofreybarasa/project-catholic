@@ -1,0 +1,18 @@
+<% if (!announcements.length) { %>
+  <div class="placeholder">No announcements yet.</div>
+<% } %>
+<% announcements.forEach((a) => { %>
+  <article class="news">
+    <% if (a.alt) { %><img src="/announcements/<%= a.id %>/image" alt="<%= a.alt %>" loading="lazy"><% } %>
+    <h3><%= a.title %></h3>
+    <p class="sub"><%= a.date %><%= a.unit ? ' · ' + a.unit : '' %></p>
+    <% if (a.body.length <= 140) { %>
+      <p class="text"><%= a.body %></p>
+    <% } else { %>
+      <details>
+        <summary><span class="preview"><%= a.body.slice(0, 140) %>…</span> <strong>Read more</strong></summary>
+        <p class="text"><%= a.body %></p>
+      </details>
+    <% } %>
+  </article>
+<% }) %>

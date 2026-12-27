@@ -12,10 +12,10 @@
   <nav class="menu" aria-label="Parish menu">
     <strong class="brand">Mkatoliki</strong>
     <% [['home', 'Home', '/my'], ['members', 'Members', base + '/people'],
-        ['add', 'Add member', base + '/people/new'], ['groups', 'Groups', base + '/units'], ['zaka', 'Zaka', base + '/zaka']].forEach(([key, label, href]) => { %>
+        ['add', 'Add member', base + '/people/new'], ['groups', 'Groups', base + '/units'], ['zaka', 'Zaka', base + '/zaka'], ['news', 'Announcements', base + '/announcements']].forEach(([key, label, href]) => { %>
       <a href="<%= href %>" <%- key === active ? 'aria-current="page"' : '' %>><%= label %></a>
     <% }) %>
-    <% ['Announcements', 'Settings'].forEach((label) => { %>
+    <% ['Settings'].forEach((label) => { %>
       <span class="soon"><%= label %> <small>soon</small></span>
     <% }) %>
     <form method="post" action="/logout">

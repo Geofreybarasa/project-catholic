@@ -10,6 +10,8 @@ import { institutionRoutes } from './modules/institutions/institutions.routes.js
 import { unitRoutes } from './modules/parishes/units.routes.js';
 import { peopleRoutes } from './modules/membership/people.routes.js';
 import { sacramentRoutes } from './modules/membership/sacraments.routes.js';
+import { announcementUpload } from './modules/announcements/announcements.upload.js';
+import { announcementRoutes } from './modules/announcements/announcements.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -38,6 +40,7 @@ app.use(session({
   },
 }));
 app.use(express.urlencoded({ extended: false }));
+app.use(announcementUpload);
 app.use(csrfSynchronisedProtection);
 app.use((req, res, next) => {
   res.locals.csrfToken = () => generateToken(req);
@@ -48,6 +51,7 @@ app.use(institutionRoutes);
 app.use(unitRoutes);
 app.use(peopleRoutes);
 app.use(sacramentRoutes);
+app.use(announcementRoutes);
 
 app.get('/', (req, res) => {
   res.redirect(req.session.userId ? '/my' : '/login');
