@@ -34,6 +34,30 @@ form.inline button { padding: 0 16px; }
   .row .hint { display: none; }
 }
 
+/* Members table: scrolls sideways on a computer */
+.panel main { max-width: 1400px; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--color-border); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e6eaef; white-space: nowrap; }
+thead th { background: var(--color-primary); color: #fff; }
+tbody th { position: sticky; left: 0; background: #fff; }
+tbody tr:hover > * { background: #eef4fa; }
+.pager { justify-content: center; gap: 18px; flex-wrap: wrap; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0 0 16px; }
+.details dt { font-size: 13px; color: var(--color-muted); }
+.details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Phone: each row becomes a card */
+@media (max-width: 760px) {
+  .table-wrap { background: none; border: 0; }
+  table, tbody, tr, th, td { display: block; }
+  thead { display: none; }
+  tbody tr { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; margin-bottom: 10px; padding: 6px 0; }
+  tbody th { position: static; font-size: 16px; }
+  td { display: flex; justify-content: space-between; gap: 12px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  td::before { content: attr(data-label); color: var(--color-muted); text-align: left; }
+}
+
 /* Gold text on hover or tap */
 .panel .menu a:not([aria-current]):hover, .panel .menu a:not([aria-current]):active,
 .panel button:hover, .panel button:active,

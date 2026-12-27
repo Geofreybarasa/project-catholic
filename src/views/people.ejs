@@ -1,6 +1,6 @@
 <%- include('partials/panel-top', { title: 'Members', active: 'members' }) %>
 <% const base = '/institutions/' + parishId + '/people'; %>
-<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<% const label = (v) => v ? String(v).replaceAll('_', ' ') : '—'; %>
 <div class="toolbar">
   <form class="search" method="get" action="<%= base %>" role="search">
     <input name="q" value="<%= q %>" aria-label="Search members" placeholder="Search by name, phone or Zaka card">
@@ -8,36 +8,33 @@
   </form>
   <a class="button" href="<%= base %>/new">+ Add member</a>
 </div>
-<p class="hint"><%= total %> found</p>
-<% people.forEach((p) => { %>
-  <details class="card person">
-    <summary><strong><%= p.full_name %></strong><span class="hint"><%= p.groups || 'No groups yet' %></span></summary>
-    <p class="hint">Phone: <%= p.phone || 'none' %> · Household: <%= p.household || 'none' %><br>
-    Father: <%= p.father || 'not recorded' %> · Mother: <%= p.mother || 'not recorded' %></p>
-    <p><a href="<%= base %>/<%= p.id %>/sacraments">Sacraments</a></p>
-    <form class="inline" method="post" action="<%= base %>/<%= p.id %>/groups">
-      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
-      <select name="unitId" aria-label="Group" required><option value="">Choose a group</option>
-        <% units.forEach((u) => { %><option value="<%= u.id %>"><%= u.name %> (<%= u.type %>)</option><% }) %>
-      </select>
-      <select name="role" aria-label="Role">
-        <% ['member','chairperson','secretary','treasurer','moderator'].forEach((r) => { %><option value="<%= r %>"><%= r %></option><% }) %>
-      </select>
-      <button type="submit">Add to group</button>
-    </form>
-    <% if (p.email && !p.user_id) { %>
-      <form class="inline" method="post" action="<%= base %>/<%= p.id %>/invite">
-        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
-        <button type="submit">Invite to create account</button>
-      </form>
-    <% } %>
-  </details>
-<% }) %>
+<p class="hint">Showing <%= first %>–<%= last %> of <%= total %></p>
+<% const columns = [['full_name', 'Name'], ['gender', 'Gender'], ['date_of_birth', 'Born'], ['phone', 'Phone'], ['email', 'Email'],
+  ['outstation', 'Outstation'], ['household', 'Household'], ['household_role', 'Role'], ['father', 'Father'], ['mother', 'Mother'],
+  ['groups', 'Groups'], ['religious_status', 'Religious status'], ['standing', 'Standing'], ['status', 'Record'], ['account', 'Account']]; %>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Members table">
+  <table>
+    <thead><tr><% columns.forEach(([, title]) => { %><th scope="col"><%= title %></th><% }) %></tr></thead>
+    <tbody>
+      <% if (!people.length) { %><tr><td colspan="<%= columns.length %>">No members found.</td></tr><% } %>
+      <% people.forEach((p) => { %>
+        <tr>
+          <th scope="row"><a href="<%= base %>/<%= p.id %>"><%= p.full_name %></a></th>
+          <% columns.slice(1).forEach(([key, title]) => { %>
+            <td data-label="<%= title %>"><%= key === 'outstation' ? (p.outstation || 'Main church')
+              : ['email', 'father', 'mother', 'household', 'groups', 'date_of_birth', 'phone'].includes(key) ? (p[key] || '—') : label(p[key]) %></td>
+          <% }) %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
 <% if (pages > 1) { %>
   <p class="pager">
-    <% if (page > 1) { %><a href="<%= base %>?q=<%= encodeURIComponent(q) %>&page=<%= page - 1 %>">← Previous</a><% } %>
+    <% const to = (n) => base + '?q=' + encodeURIComponent(q) + '&page=' + n; %>
+    <% if (page > 1) { %><a href="<%= to(1) %>">« First</a> <a href="<%= to(page - 1) %>">‹ Previous</a><% } %>
     <span>Page <%= page %> of <%= pages %></span>
-    <% if (page < pages) { %><a href="<%= base %>?q=<%= encodeURIComponent(q) %>&page=<%= page + 1 %>">Next →</a><% } %>
+    <% if (page < pages) { %><a href="<%= to(page + 1) %>">Next ›</a> <a href="<%= to(pages) %>">Last »</a><% } %>
   </p>
 <% } %>
 <%- include('partials/panel-bottom') %>

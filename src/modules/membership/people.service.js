@@ -21,6 +21,21 @@ export function parishSummary(parishId) {
   });
 }
 
+// Every recorded detail, shared by the table and the profile page
+const PERSON = `p.id, p.full_name, p.gender, to_char(p.date_of_birth, 'DD Mon YYYY') AS date_of_birth,
+  p.phone, p.email, p.zaka_card_number, p.religious_status, p.standing, p.status,
+  h.name AS household, p.household_role, o.name AS outstation,
+  f.full_name AS father, m.full_name AS mother, u.status AS account,
+  (SELECT string_agg(pu.name || ' (' || g.role || ')', ', ' ORDER BY pu.name)
+     FROM group_memberships g JOIN parish_units pu ON pu.id = g.unit_id
+     WHERE g.person_id = p.id AND g.left_on IS NULL) AS groups`;
+const JOINS = `FROM people p
+  LEFT JOIN households h ON h.id = p.household_id
+  LEFT JOIN parish_units o ON o.id = p.outstation_id
+  LEFT JOIN people f ON f.id = p.father_id
+  LEFT JOIN people m ON m.id = p.mother_id
+  LEFT JOIN users u ON u.id = p.user_id`;
+
 export function searchPeople(parishId, q, page) {
   // Treat % and _ as ordinary characters
   const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
@@ -28,22 +43,26 @@ export function searchPeople(parishId, q, page) {
     const where = `p.parish_id = $1 AND (p.full_name ILIKE $2 OR p.phone ILIKE $2 OR p.zaka_card_number ILIKE $2)`;
     const total = Number((await db.query(
       `SELECT count(*) FROM people p WHERE ${where}`, [parishId, like])).rows[0].count);
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const current = Math.min(page, pages);
     const people = (await db.query(
-      `SELECT p.id, p.full_name, p.phone, p.email, p.user_id, h.name AS household,
-         f.full_name AS father, m.full_name AS mother,
-         (SELECT string_agg(u.name || ' (' || g.role || ')', ', ' ORDER BY u.name)
-            FROM group_memberships g JOIN parish_units u ON u.id = g.unit_id
-            WHERE g.person_id = p.id AND g.left_on IS NULL) AS groups
-       FROM people p
-       LEFT JOIN households h ON h.id = p.household_id
-       LEFT JOIN people f ON f.id = p.father_id
-       LEFT JOIN people m ON m.id = p.mother_id
-       WHERE ${where} ORDER BY lower(p.full_name), p.id LIMIT $3 OFFSET $4`,
-      [parishId, like, PAGE_SIZE, (page - 1) * PAGE_SIZE])).rows;
+      `SELECT ${PERSON} ${JOINS} WHERE ${where}
+       ORDER BY lower(p.full_name), p.id LIMIT $3 OFFSET $4`,
+      [parishId, like, PAGE_SIZE, (current - 1) * PAGE_SIZE])).rows;
+    const first = total ? (current - 1) * PAGE_SIZE + 1 : 0;
+    return { people, total, pages, page: current, first, last: first ? first + people.length - 1 : 0 };
+  });
+}
+
+export function getPerson(parishId, personId) {
+  return withScope({ institutionId: parishId }, async (db) => {
+    const person = (await db.query(
+      `SELECT ${PERSON} ${JOINS} WHERE p.id = $1 AND p.parish_id = $2`, [personId, parishId])).rows[0];
+    if (!person) return null;
     const units = (await db.query(
       "SELECT id, name, type FROM parish_units WHERE parish_id = $1 AND type <> 'outstation' ORDER BY type, name",
       [parishId])).rows;
-    return { people, units, total, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+    return { person, units };
   });
 }
 

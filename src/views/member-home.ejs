@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/css/member.css">
 </head>
 <body>
-  <% const links = [['#home', 'Home'], ['#announcements', 'Announcements'], ['#mass', 'Mass times'], ['#groups', 'My groups'], ['#sacraments', 'My sacraments']]; %>
+  <% const links = [['#home', 'Home'], ['#announcements', 'Announcements'], ['#details', 'My details'], ['#mass', 'Mass times'], ['#groups', 'My groups'], ['#sacraments', 'My sacraments']]; %>
   <details class="mobile-menu glass">
     <summary><strong class="gold">Mkatoliki</strong><span aria-label="Menu">☰</span></summary>
     <% links.forEach(([href, label]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
@@ -27,6 +27,14 @@
         <div class="placeholder">No announcements yet. News from your parish will appear here.</div>
       </section>
       <section class="glass"><h2>News from the diocese</h2><p>Nothing new yet.</p></section>
+      <section class="glass" id="details"><h2>My details</h2>
+        <% [['Full name', record.full_name], ['Gender', record.gender], ['Date of birth', record.date_of_birth], ['Phone', record.phone],
+            ['Email', record.email], ['Parish', record.parish], ['Church', record.outstation || 'Main church'],
+            ['Role in household', record.household_role && record.household_role.replaceAll('_', ' ')]].forEach(([title, value]) => { %>
+          <p><span class="sub"><%= title %>:</span> <strong><%= value || 'Not recorded' %></strong></p>
+        <% }) %>
+        <p class="sub">Something wrong? Tell your parish secretary.</p>
+      </section>
     </main>
     <aside>
       <section class="glass" id="mass"><h2>Mass times</h2><p>Your parish has not added Mass times yet.</p></section>

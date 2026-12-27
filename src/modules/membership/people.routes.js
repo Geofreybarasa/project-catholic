@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requirePermission } from '../../middleware/permissions.js';
 import { personSchema } from './people.schema.js';
-import { searchPeople, formOptions, addPerson } from './people.service.js';
+import { searchPeople, getPerson, formOptions, addPerson } from './people.service.js';
 import { inviteMember } from './invite.service.js';
 import { addToGroup } from './groups.service.js';
 
@@ -14,7 +14,7 @@ async function showList(req, res, status = 200, message = '') {
   const q = String(req.query.q ?? '').trim().slice(0, 80);
   const page = Math.max(1, Math.min(100000, Math.floor(Number(req.query.page)) || 1));
   const data = await searchPeople(parishId, q, page);
-  res.status(status).render('people', { ...data, parishId, q, page, message });
+  res.status(status).render('people', { ...data, parishId, q, message });
 }
 
 async function showForm(req, res, status = 200, message = '', values = {}) {
@@ -22,8 +22,16 @@ async function showForm(req, res, status = 200, message = '', values = {}) {
   res.status(status).render('person-new', { ...(await formOptions(parishId)), parishId, message, values });
 }
 
+async function showPerson(req, res, status = 200, message = '') {
+  const parishId = Number(req.params.institutionId);
+  const data = await getPerson(parishId, Number(req.params.personId) || 0);
+  if (!data) return res.status(404).send('Person not found in this parish.');
+  res.status(status).render('person', { ...data, parishId, message });
+}
+
 peopleRoutes.get(path, can, (req, res) => showList(req, res));
 peopleRoutes.get(`${path}/new`, can, (req, res) => showForm(req, res));
+peopleRoutes.get(`${path}/:personId`, can, (req, res) => showPerson(req, res));
 
 peopleRoutes.post(path, can, async (req, res) => {
   const result = personSchema.safeParse(req.body);
@@ -46,10 +54,10 @@ peopleRoutes.post(`${path}/:personId/invite`, can, async (req, res) => {
     if (process.env.NODE_ENV !== 'production') {
       console.log(`Invitation: http://localhost:${process.env.PORT || 3000}/invite/${token}`);
     }
-    return showList(req, res, 200, 'Invitation created.');
+    return showPerson(req, res, 200, 'Invitation created.');
   } catch (error) {
-    if (error.message === 'CANNOT_INVITE') return showList(req, res, 400, 'They need an email and date of birth, must be 18 or over and not already invited.');
-    if (error.code === '23505') return showList(req, res, 409, 'That email already has an account.');
+    if (error.message === 'CANNOT_INVITE') return showPerson(req, res, 400, 'They need an email and date of birth, must be 18 or over and not already invited.');
+    if (error.code === '23505') return showPerson(req, res, 409, 'That email already has an account.');
     throw error;
   }
 });
@@ -58,10 +66,10 @@ peopleRoutes.post(`${path}/:personId/groups`, can, async (req, res) => {
   try {
     await addToGroup(Number(req.params.institutionId), req.session.userId,
       Number(req.params.personId) || 0, Number(req.body?.unitId) || 0, String(req.body?.role ?? ''));
-    return showList(req, res, 200, 'Added to group.');
+    return showPerson(req, res, 200, 'Added to group.');
   } catch (error) {
     if (['23503', '23505', '23514'].includes(error.code)) {
-      return showList(req, res, 400, 'Could not add. A person can have only one Jumuiya.');
+      return showPerson(req, res, 400, 'Could not add. A person can have only one Jumuiya.');
     }
     throw error;
   }

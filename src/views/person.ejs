@@ -1,0 +1,31 @@
+<%- include('partials/panel-top', { title: person.full_name, active: 'members' }) %>
+<% const base = '/institutions/' + parishId + '/people'; %>
+<% const show = (v) => v ? String(v).replaceAll('_', ' ') : 'Not recorded'; %>
+<p><a href="<%= base %>">← Back to Members</a> · <a href="<%= base %>/<%= person.id %>/sacraments">Sacraments</a></p>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<dl class="card details">
+  <% [['Gender', person.gender], ['Date of birth', person.date_of_birth], ['Phone', person.phone], ['Email', person.email],
+      ['Outstation', person.outstation || 'Main church'], ['Household', person.household], ['Role in household', person.household_role],
+      ['Father', person.father], ['Mother', person.mother], ['Zaka card', person.zaka_card_number], ['Groups', person.groups],
+      ['Religious status', person.religious_status], ['Standing', person.standing], ['Record', person.status],
+      ['Account', person.account || 'No account']].forEach(([title, value]) => { %>
+    <div><dt><%= title %></dt><dd><%= ['Email', 'Father', 'Mother', 'Household', 'Groups'].includes(title) ? (value || 'Not recorded') : show(value) %></dd></div>
+  <% }) %>
+</dl>
+<form class="inline" method="post" action="<%= base %>/<%= person.id %>/groups">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <select name="unitId" aria-label="Group" required><option value="">Choose a group</option>
+    <% units.forEach((u) => { %><option value="<%= u.id %>"><%= u.name %> (<%= u.type %>)</option><% }) %>
+  </select>
+  <select name="role" aria-label="Role">
+    <% ['member','chairperson','secretary','treasurer','moderator'].forEach((r) => { %><option value="<%= r %>"><%= r %></option><% }) %>
+  </select>
+  <button type="submit">Add to group</button>
+</form>
+<% if (person.email && !person.account) { %>
+  <form class="inline" method="post" action="<%= base %>/<%= person.id %>/invite">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button type="submit">Invite to create account</button>
+  </form>
+<% } %>
+<%- include('partials/panel-bottom') %>
