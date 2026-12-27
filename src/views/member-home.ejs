@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/css/member.css">
 </head>
 <body>
-  <% const links = [['#home', 'Home'], ['#announcements', 'Announcements'], ['#details', 'My details'], ['#mass', 'Mass times'], ['#groups', 'My groups'], ['#sacraments', 'My sacraments']]; %>
+  <% const links = [['#home', 'Home'], ['#announcements', 'Announcements'], ['#details', 'My details'], ['#family', 'My family'], ['#giving', 'My giving'], ['#mass', 'Mass times'], ['#groups', 'My groups'], ['#sacraments', 'My sacraments']]; %>
   <details class="mobile-menu glass">
     <summary><strong class="gold">Mkatoliki</strong><span aria-label="Menu">☰</span></summary>
     <% links.forEach(([href, label]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
@@ -34,6 +34,15 @@
           <p><span class="sub"><%= title %>:</span> <strong><%= value || 'Not recorded' %></strong></p>
         <% }) %>
         <p class="sub">Something wrong? Tell your parish secretary.</p>
+      </section>
+      <section class="glass" id="family"><h2>My family</h2>
+        <% if (!record.family.length) { %><p>No relatives recorded yet.</p><% } %>
+        <% record.family.forEach((f) => { %><p><span class="sub"><%= f.relation %>:</span> <strong><%= f.full_name %></strong></p><% }) %>
+        <p class="sub">Something wrong? Tell your parish secretary.</p>
+      </section>
+      <section class="glass" id="giving"><h2>My giving this year</h2>
+        <p><strong>KES <%= Number(record.yearTotal).toLocaleString('en-KE') %></strong></p>
+        <% record.giving.forEach((g) => { %><p><span class="sub"><%= g.date %> · <%= g.type.replaceAll('_', ' ') %><%= g.household ? ' (household)' : '' %>:</span> KES <%= Number(g.amount).toLocaleString('en-KE') %></p><% }) %>
       </section>
     </main>
     <aside>

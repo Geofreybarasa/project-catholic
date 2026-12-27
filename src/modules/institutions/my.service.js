@@ -31,6 +31,13 @@ export function myRecord(userId) {
     record.sacraments = (await db.query(
       `SELECT type, parish_name, to_char(administered_on, 'DD Mon YYYY') AS date
        FROM sacrament_records WHERE person_id = $1 ORDER BY administered_on`, [record.id])).rows;
+    record.family = (await db.query('SELECT full_name, relation FROM my_family()')).rows;
+    record.giving = (await db.query(
+      `SELECT to_char(paid_on, 'DD Mon YYYY') AS date, type, amount, household_id IS NOT NULL AS household
+       FROM contributions WHERE voided_at IS NULL ORDER BY paid_on DESC, id DESC LIMIT 5`)).rows;
+    record.yearTotal = (await db.query(
+      `SELECT coalesce(sum(amount), 0) AS total FROM contributions
+       WHERE voided_at IS NULL AND paid_on >= date_trunc('year', current_date)`)).rows[0].total;
     return record;
   });
 }

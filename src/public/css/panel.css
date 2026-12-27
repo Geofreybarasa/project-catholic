@@ -62,3 +62,10 @@ tbody tr:hover > * { background: #eef4fa; }
 .panel .menu a:not([aria-current]):hover, .panel .menu a:not([aria-current]):active,
 .panel button:hover, .panel button:active,
 .panel .button:hover, .panel .button:active { color: #f4c76b; }
+
+form.inline.card { align-items: center; justify-content: space-between; }
+.danger { border: 1px solid #b3261e; border-radius: 12px; padding: 14px; margin-top: 18px; background: #fff; }
+.panel .danger button { background: #b3261e; }
+.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+@media (max-width: 760px) { .panel .menu a, .panel .menu button { font-size: 11px; } }
+.panel main > form > button { margin-bottom: 18px; }

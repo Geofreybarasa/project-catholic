@@ -1,7 +1,7 @@
 <%- include('partials/panel-top', { title: person.full_name, active: 'members' }) %>
 <% const base = '/institutions/' + parishId + '/people'; %>
 <% const show = (v) => v ? String(v).replaceAll('_', ' ') : 'Not recorded'; %>
-<p><a href="<%= base %>">← Back to Members</a> · <a href="<%= base %>/<%= person.id %>/sacraments">Sacraments</a></p>
+<p><a href="<%= base %>">← Back to Members</a> · <a href="<%= base %>/<%= person.id %>/edit">Edit details</a> · <a href="<%= base %>/<%= person.id %>/sacraments">Sacraments</a></p>
 <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
 <dl class="card details">
   <% [['Gender', person.gender], ['Date of birth', person.date_of_birth], ['Phone', person.phone], ['Email', person.email],
@@ -28,4 +28,15 @@
     <button type="submit">Invite to create account</button>
   </form>
 <% } %>
+<h2>Current groups</h2>
+<% if (!memberships.length) { %><p class="hint">None.</p><% } %>
+<% memberships.forEach((g) => { %>
+  <form class="inline card" method="post" action="<%= base %>/<%= person.id %>/groups/<%= g.id %>/leave">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <span><%= g.name %> (<%= g.role %>)</span><button type="submit">Leave group</button>
+  </form>
+<% }) %>
+<h2>History</h2>
+<% if (!history.length) { %><p class="hint">No changes yet.</p><% } %>
+<% history.forEach((h) => { %><p class="card"><span class="hint"><%= h.date %></span><br><%= h.text.replaceAll('_', ' ') %></p><% }) %>
 <%- include('partials/panel-bottom') %>

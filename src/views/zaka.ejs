@@ -1,0 +1,56 @@
+<%- include('partials/panel-top', { title: 'Zaka and contributions', active: 'zaka' }) %>
+<% const base = '/institutions/' + parishId + '/zaka'; %>
+<% const money = (v) => 'KES ' + Number(v).toLocaleString('en-KE'); %>
+<% const words = (v) => v.replaceAll('_', ' '); %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<div class="stats">
+  <% years.forEach((y) => { %><div class="card stat"><span>Total <%= y.year %></span><strong><%= money(y.total) %></strong></div><% }) %>
+</div>
+<form method="post" action="<%= base %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Record a payment</legend>
+    <div class="field"><label for="payer">Who paid <span class="hint">(card number shown if set)</span></label>
+      <select id="payer" name="payer" required><option value="">Choose</option>
+        <optgroup label="Households"><% households.forEach((h) => { %><option value="household:<%= h.id %>"><%= h.card ? h.card + ' · ' : '' %><%= h.name %></option><% }) %></optgroup>
+        <optgroup label="Individuals"><% people.forEach((p) => { %><option value="person:<%= p.id %>"><%= p.card ? p.card + ' · ' : '' %><%= p.full_name %></option><% }) %></optgroup>
+      </select></div>
+    <div class="field"><label for="type">Type</label><select id="type" name="type"><% ['zaka_tithe','jumuiya_collection','harambee','thanksgiving','other'].forEach((t) => { %><option value="<%= t %>"><%= words(t) %></option><% }) %></select></div>
+    <div class="field"><label for="amount">Amount <span class="hint">(KES)</span></label><input id="amount" name="amount" inputmode="decimal" required></div>
+    <div class="field"><label for="method">Paid by</label><select id="method" name="method"><% ['cash','mpesa','bank_transfer'].forEach((m) => { %><option value="<%= m %>"><%= words(m) %></option><% }) %></select></div>
+    <div class="field"><label for="reference">Transaction code <span class="hint">(M-Pesa or bank)</span></label><input id="reference" name="reference"></div>
+    <div class="field"><label for="paidOn">Date</label><input id="paidOn" name="paidOn" type="date" value="<%= today %>" required></div>
+  </fieldset>
+  <button type="submit">Record payment</button>
+</form>
+<% if (jumuiyas.length) { %>
+  <div class="card"><h2>This year by Jumuiya</h2>
+    <% jumuiyas.forEach((j) => { %><div class="row"><span><%= j.name %></span><span></span><strong><%= money(j.total) %></strong></div><% }) %></div>
+<% } %>
+<div class="toolbar"><form class="search" method="get" action="<%= base %>" role="search">
+  <input name="q" value="<%= q %>" aria-label="Search payments" placeholder="Search by name, card number or code"><button type="submit">Search</button></form></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Payments table"><table>
+  <thead><tr><% ['Payer','Date','Card','Type','Amount','Method','Code','Cancel'].forEach((t) => { %><th scope="col"><%= t %></th><% }) %></tr></thead>
+  <tbody>
+    <% if (!list.length) { %><tr><td colspan="8">No payments found.</td></tr><% } %>
+    <% list.forEach((c) => { %>
+      <tr><th scope="row"><%= c.payer %></th><td data-label="Date"><%= c.date %></td><td data-label="Card"><%= c.card || '—' %></td>
+        <td data-label="Type"><%= words(c.type) %></td><td data-label="Amount"><%= money(c.amount) %></td><td data-label="Method"><%= words(c.method) %></td>
+        <td data-label="Code"><%= c.reference || '—' %></td>
+        <td data-label="Cancel">
+          <% if (c.void_reason) { %>Cancelled: <%= c.void_reason %><% } else { %>
+            <form class="inline" method="post" action="<%= base %>/<%= c.id %>/cancel">
+              <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+              <input name="reason" aria-label="Reason" placeholder="Reason" required><button type="submit">Cancel</button>
+            </form>
+          <% } %></td></tr>
+    <% }) %>
+  </tbody>
+</table></div>
+<% if (pages > 1) { %>
+  <p class="pager">
+    <% if (page > 1) { %><a href="<%= base %>?q=<%= encodeURIComponent(q) %>&page=<%= page - 1 %>">‹ Previous</a><% } %>
+    <span>Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %><a href="<%= base %>?q=<%= encodeURIComponent(q) %>&page=<%= page + 1 %>">Next ›</a><% } %>
+  </p>
+<% } %>
+<%- include('partials/panel-bottom') %>

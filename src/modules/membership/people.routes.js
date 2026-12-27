@@ -4,8 +4,11 @@ import { personSchema } from './people.schema.js';
 import { searchPeople, getPerson, formOptions, addPerson } from './people.service.js';
 import { inviteMember } from './invite.service.js';
 import { addToGroup } from './groups.service.js';
+import { getHistory, currentGroups } from './edit.service.js';
+import { editRoutes } from './edit.routes.js';
 
 export const peopleRoutes = Router();
+peopleRoutes.use(editRoutes);
 const path = '/institutions/:institutionId/people';
 const can = requirePermission('membership.manage');
 
@@ -26,7 +29,11 @@ async function showPerson(req, res, status = 200, message = '') {
   const parishId = Number(req.params.institutionId);
   const data = await getPerson(parishId, Number(req.params.personId) || 0);
   if (!data) return res.status(404).send('Person not found in this parish.');
-  res.status(status).render('person', { ...data, parishId, message });
+  res.status(status).render('person', {
+    ...data, parishId, message,
+    history: await getHistory(parishId, data.person.id),
+    memberships: await currentGroups(parishId, data.person.id),
+  });
 }
 
 peopleRoutes.get(path, can, (req, res) => showList(req, res));

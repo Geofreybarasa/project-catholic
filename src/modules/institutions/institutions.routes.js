@@ -3,8 +3,10 @@ import { requirePermission } from '../../middleware/permissions.js';
 import { inviteNationalSecretary, createChild, listChildren, childTypeOf } from './invitations.service.js';
 import { myInstitutions, myRecord } from './my.service.js';
 import { parishSummary } from '../membership/people.service.js';
+import { zakaRoutes } from '../finance/zaka.routes.js';
 
 export const institutionRoutes = Router();
+institutionRoutes.use(zakaRoutes);
 const invitePath = '/institutions/:institutionId/invite-national';
 const childrenPath = '/institutions/:institutionId/children';
 const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);

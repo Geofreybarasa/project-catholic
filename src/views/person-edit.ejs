@@ -1,0 +1,53 @@
+<%- include('partials/panel-top', { title: 'Edit ' + person.full_name, active: 'members' }) %>
+<% const base = '/institutions/' + parishId + '/people/' + person.id; %>
+<% const text = (name, label, value, type = 'text', hint = '') => { %>
+  <div class="field"><label for="<%= name %>"><%= label %> <span class="hint"><%= hint %></span></label>
+    <input id="<%= name %>" name="<%= name %>" type="<%= type %>" value="<%= value || '' %>"></div>
+<% }; %>
+<% const pick = (name, label, options, current, empty, hint = '') => { %>
+  <div class="field"><label for="<%= name %>"><%= label %> <span class="hint"><%= hint %></span></label>
+    <select id="<%= name %>" name="<%= name %>">
+      <% if (empty) { %><option value=""><%= empty %></option><% } %>
+      <% options.forEach(([value, title]) => { %><option value="<%= value %>" <%- String(value) === String(current ?? '') ? 'selected' : '' %>><%= title %></option><% }) %>
+    </select></div>
+<% }; %>
+<% const named = (list, key = 'name') => list.map((x) => [x.id, x[key]]); %>
+<% const words = (list) => list.map((x) => [x, x.replaceAll('_', ' ')]); %>
+<p><a href="<%= base %>">← Back to profile</a></p>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>/edit">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Membership</legend>
+    <% pick('status', 'Status', words(['active', 'inactive', 'transferred', 'deceased']), person.status, '', '(inactive = dormant)') %>
+    <% pick('standing', 'Standing', words(['practising', 'not_practising', 'left_church']), person.standing) %>
+    <% pick('religiousStatus', 'Religious status', words(['baptized_catholic', 'catechumen', 'non_catholic_family', 'other']), person.religious_status) %>
+    <% pick('jumuiyaId', 'Jumuiya', named(jumuiyas), person.jumuiya_id, 'None', '(changing keeps history)') %>
+    <% pick('outstationId', 'Outstation', named(outstations), person.outstation_id, 'Main church') %>
+    <% text('zakaCard', 'Zaka card number', person.zaka_card_number) %>
+  </fieldset>
+  <fieldset><legend>Personal details</legend>
+    <% text('fullName', 'Full name', person.full_name) %>
+    <% pick('gender', 'Gender', words(['male', 'female']), person.gender, 'Not recorded') %>
+    <% text('dateOfBirth', 'Date of birth', person.date_of_birth, 'date') %>
+    <% text('phone', 'Phone', person.phone, 'tel') %>
+    <% text('email', 'Email', person.email, 'email', person.user_id ? '(sign-in email does not change)' : '') %>
+  </fieldset>
+  <fieldset><legend>Family</legend>
+    <% pick('householdId', 'Household', named(households), person.household_id, 'None') %>
+    <% pick('householdRole', 'Role', words(['head', 'spouse', 'child', 'dependent_ward', 'relative', 'staff_other']), person.household_role, 'None') %>
+    <% text('householdCard', 'Household Zaka card', person.household_card, 'text', '(shared by the family)') %>
+    <% pick('fatherId', 'Father', named(parents, 'full_name'), person.father_id, 'Not recorded') %>
+    <% pick('motherId', 'Mother', named(parents, 'full_name'), person.mother_id, 'Not recorded') %>
+  </fieldset>
+  <button type="submit">Save changes</button>
+</form>
+<% [['remove-contacts', 'Member is leaving the Church', 'Removes phone, email, Zaka card, groups and sign-in. Name, family and sacrament entries stay.', 'Remove personal details'],
+    ['delete', 'Entered by mistake', 'Deletes the record. Only works if nothing is attached to it.', 'Delete record']].forEach(([action, heading, note, label]) => { %>
+  <form class="danger" method="post" action="<%= base %>/<%= action %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <strong><%= heading %></strong><span class="hint"><%= note %></span>
+    <label class="check"><input type="checkbox" name="confirm"> I am sure</label>
+    <button type="submit"><%= label %></button>
+  </form>
+<% }) %>
+<%- include('partials/panel-bottom') %>
