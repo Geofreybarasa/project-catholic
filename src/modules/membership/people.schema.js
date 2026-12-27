@@ -21,4 +21,6 @@ export const personSchema = z.object({
   outstationId: id,
   fatherId: id,
   motherId: id,
+  zakaCard: z.string().trim().toUpperCase().max(40).default('').transform((v) => v || null),
+  issueZaka: z.string().optional().transform((v) => v === 'on'),
 });

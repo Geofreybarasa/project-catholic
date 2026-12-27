@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baptismal extract | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header><h1>Baptismal extract</h1></header>
+  <main>
+    <% if (!data) { %>
+      <p class="notice">This code is not valid or has expired.</p>
+    <% } else { %>
+      <p class="notice">Genuine Mkatoliki record. Issued <%= data.issued %>, valid to <%= data.expires %>.</p>
+      <div class="card">
+        <h2><%= data.name %></h2>
+        <p>Born: <%= data.born || 'not recorded' %><br>Father: <%= data.father || 'not recorded' %><br>
+        Mother: <%= data.mother || 'not recorded' %><br>Issuing parish: <%= data.parish %></p>
+      </div>
+      <% (data.records || []).forEach((r) => { %>
+        <div class="card"><strong><%= r.type === 'baptism' ? 'Baptism' : 'Margin note: ' + r.type.replaceAll('_', ' ') %></strong><br>
+          <span class="hint"><%= r.date || 'Date unknown' %> · <%= r.parish %> · Register: <%= r.register || 'not recorded' %> · Minister: <%= r.minister || 'not recorded' %></span></div>
+      <% }) %>
+      <p class="hint">To check this extract, open this page’s address. To keep a copy, use your browser’s Print.</p>
+    <% } %>
+  </main>
+</body>
+</html>

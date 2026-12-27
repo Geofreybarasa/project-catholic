@@ -28,7 +28,7 @@
       </section>
       <section class="glass"><h2>News from the diocese</h2><p>Nothing new yet.</p></section>
       <section class="glass" id="details"><h2>My details</h2>
-        <% [['Full name', record.full_name], ['Gender', record.gender], ['Date of birth', record.date_of_birth], ['Phone', record.phone],
+        <% [['Full name', record.full_name], ['Zaka number', record.zaka], ['Gender', record.gender], ['Date of birth', record.date_of_birth], ['Phone', record.phone],
             ['Email', record.email], ['Parish', record.parish], ['Church', record.outstation || 'Main church'],
             ['Role in household', record.household_role && record.household_role.replaceAll('_', ' ')]].forEach(([title, value]) => { %>
           <p><span class="sub"><%= title %>:</span> <strong><%= value || 'Not recorded' %></strong></p>

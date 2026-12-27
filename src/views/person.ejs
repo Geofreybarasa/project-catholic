@@ -6,10 +6,10 @@
 <dl class="card details">
   <% [['Gender', person.gender], ['Date of birth', person.date_of_birth], ['Phone', person.phone], ['Email', person.email],
       ['Outstation', person.outstation || 'Main church'], ['Household', person.household], ['Role in household', person.household_role],
-      ['Father', person.father], ['Mother', person.mother], ['Zaka card', person.zaka_card_number], ['Groups', person.groups],
+      ['Father', person.father], ['Mother', person.mother], ['Zaka number', person.zaka_number], ['Groups', person.groups],
       ['Religious status', person.religious_status], ['Standing', person.standing], ['Record', person.status],
       ['Account', person.account || 'No account']].forEach(([title, value]) => { %>
-    <div><dt><%= title %></dt><dd><%= ['Email', 'Father', 'Mother', 'Household', 'Groups'].includes(title) ? (value || 'Not recorded') : show(value) %></dd></div>
+    <div><dt><%= title %></dt><dd><%= ['Zaka number', 'Email', 'Father', 'Mother', 'Household', 'Groups'].includes(title) ? (value || 'Not recorded') : show(value) %></dd></div>
   <% }) %>
 </dl>
 <form class="inline" method="post" action="<%= base %>/<%= person.id %>/groups">
@@ -26,6 +26,12 @@
   <form class="inline" method="post" action="<%= base %>/<%= person.id %>/invite">
     <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <button type="submit">Invite to create account</button>
+  </form>
+<% } %>
+<% if (!person.zaka_number) { %>
+  <form class="inline" method="post" action="<%= base %>/<%= person.id %>/zaka">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button type="submit">Issue Zaka number</button>
   </form>
 <% } %>
 <h2>Current groups</h2>

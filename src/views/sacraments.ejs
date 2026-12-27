@@ -5,12 +5,18 @@
   <div class="card"><strong><%= r.type.replaceAll('_', ' ') %></strong><br>
     <span class="hint"><%= r.parish_name %> · <%= r.date || 'date unknown' %> · Minister: <%= r.minister_name || 'not recorded' %> · Register: <%= r.register_number || 'not recorded' %> · Sponsors: <%= r.sponsors || 'not recorded' %></span></div>
 <% }) %>
-<form method="post">
+<% if (records.some((r) => r.type === 'baptism')) { %>
+  <form class="inline" method="post" action="/institutions/<%= parishId %>/people/<%= person.id %>/sacraments/extract">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button type="submit">Issue baptismal extract</button>
+  </form>
+<% } %>
+<form method="post" action="/institutions/<%= parishId %>/people/<%= person.id %>/sacraments">
   <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
   <fieldset><legend>Add a sacrament</legend>
     <div class="field"><label for="type">Sacrament</label>
       <select id="type" name="type" required>
-        <% ['baptism','first_communion','confirmation','matrimony','holy_orders','anointing'].forEach((t) => { %><option value="<%= t %>"><%= t.replaceAll('_', ' ') %></option><% }) %>
+        <% ['baptism','first_reconciliation','first_communion','confirmation','matrimony','holy_orders','anointing'].forEach((t) => { %><option value="<%= t %>"><%= t.replaceAll('_', ' ') %></option><% }) %>
       </select></div>
     <div class="field"><label for="parishName">Parish <span class="hint">(where received)</span></label><input id="parishName" name="parishName" required></div>
     <div class="field"><label for="date">Date <span class="hint">(if known)</span></label><input id="date" name="date" type="date"></div>

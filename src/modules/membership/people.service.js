@@ -23,7 +23,7 @@ export function parishSummary(parishId) {
 
 // Every recorded detail, shared by the table and the profile page
 const PERSON = `p.id, p.full_name, p.gender, to_char(p.date_of_birth, 'DD Mon YYYY') AS date_of_birth,
-  p.phone, p.email, p.zaka_card_number, p.religious_status, p.standing, p.status,
+  p.phone, p.email, coalesce(p.zaka_card_number, h.zaka_card_number) AS zaka_number, p.religious_status, p.standing, p.status,
   h.name AS household, p.household_role, o.name AS outstation,
   f.full_name AS father, m.full_name AS mother, u.status AS account,
   (SELECT string_agg(pu.name || ' (' || g.role || ')', ', ' ORDER BY pu.name)
@@ -40,9 +40,9 @@ export function searchPeople(parishId, q, page) {
   // Treat % and _ as ordinary characters
   const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
   return withScope({ institutionId: parishId }, async (db) => {
-    const where = `p.parish_id = $1 AND (p.full_name ILIKE $2 OR p.phone ILIKE $2 OR p.zaka_card_number ILIKE $2)`;
+    const where = `p.parish_id = $1 AND (p.full_name ILIKE $2 OR p.phone ILIKE $2 OR coalesce(p.zaka_card_number, h.zaka_card_number) ILIKE $2)`;
     const total = Number((await db.query(
-      `SELECT count(*) FROM people p WHERE ${where}`, [parishId, like])).rows[0].count);
+      `SELECT count(*) ${JOINS} WHERE ${where}`, [parishId, like])).rows[0].count);
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const current = Math.min(page, pages);
     const people = (await db.query(
@@ -99,9 +99,31 @@ export function addPerson(parishId, actorId, p) {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
       [parishId, householdId, householdId ? p.householdRole : null, p.outstationId, p.fullName,
         p.gender, p.dateOfBirth, p.phone, p.email, p.fatherId, p.motherId]);
+    // Keep the number from their paper card, or issue a new one
+    if (p.zakaCard) {
+      await db.query(householdId && p.householdRole === 'head'
+        ? 'UPDATE households SET zaka_card_number = $2 WHERE id = $1'
+        : 'UPDATE people SET zaka_card_number = $2 WHERE id = $1',
+      [householdId && p.householdRole === 'head' ? householdId : rows[0].id, p.zakaCard]);
+    } else if (p.issueZaka) {
+      await db.query('SELECT issue_zaka($1)', [rows[0].id]);
+    }
     await db.query(
       `INSERT INTO audit_logs (actor_id, institution_id, action, target)
        VALUES ($1, $2, 'person.create', $3)`, [actorId, parishId, String(rows[0].id)]);
     return rows[0].id;
+  });
+}
+
+export function issueZaka(parishId, actorId, personId) {
+  return withScope({ userId: actorId, institutionId: parishId }, async (db) => {
+    // Without a person, everyone active who has no number gets one, heads of households first
+    const { rows } = await db.query(
+      `SELECT id FROM people WHERE parish_id = $1 AND status = 'active' AND ($2::bigint IS NULL OR id = $2)
+       ORDER BY (household_role = 'head') DESC NULLS LAST, id`, [parishId, personId]);
+    for (const { id } of rows) await db.query('SELECT issue_zaka($1)', [id]);
+    await db.query(
+      `INSERT INTO audit_logs (actor_id, institution_id, action, target)
+       VALUES ($1, $2, 'zaka.issue', $3)`, [actorId, parishId, personId ? String(personId) : 'all']);
   });
 }

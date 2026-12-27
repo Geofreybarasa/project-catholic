@@ -31,6 +31,12 @@ export function zakaPage(parishId, q, page) {
          LEFT JOIN parish_units u ON u.id = c.unit_id
          WHERE c.parish_id = $1 AND c.voided_at IS NULL AND c.paid_on >= date_trunc('year', current_date)
          GROUP BY 1 ORDER BY 2 DESC`),
+      outstations: await rows(
+        `SELECT coalesce(o.name, 'Main church') AS name, sum(c.amount) AS total FROM contributions c
+         LEFT JOIN parish_units u ON u.id = c.unit_id
+         LEFT JOIN parish_units o ON o.id = u.outstation_id
+         WHERE c.parish_id = $1 AND c.voided_at IS NULL AND c.paid_on >= date_trunc('year', current_date)
+         GROUP BY 1 ORDER BY 2 DESC`),
       people: await rows("SELECT id, full_name, zaka_card_number AS card FROM people WHERE parish_id = $1 AND status <> 'deceased' ORDER BY lower(full_name)"),
       households: await rows('SELECT id, name, zaka_card_number AS card FROM households WHERE parish_id = $1 ORDER BY name'),
     };

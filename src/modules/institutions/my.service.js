@@ -31,6 +31,7 @@ export function myRecord(userId) {
     record.sacraments = (await db.query(
       `SELECT type, parish_name, to_char(administered_on, 'DD Mon YYYY') AS date
        FROM sacrament_records WHERE person_id = $1 ORDER BY administered_on`, [record.id])).rows;
+    record.zaka = (await db.query('SELECT my_zaka() AS n')).rows[0].n;
     record.family = (await db.query('SELECT full_name, relation FROM my_family()')).rows;
     record.giving = (await db.query(
       `SELECT to_char(paid_on, 'DD Mon YYYY') AS date, type, amount, household_id IS NOT NULL AS household

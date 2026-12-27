@@ -15,6 +15,10 @@
     <div class="field"><label for="newHousehold">New household <span class="hint">(only for a new family)</span></label><input id="newHousehold" name="newHousehold" value="<%= values.newHousehold || '' %>"></div>
     <div class="field"><label for="householdRole">Role <span class="hint">(place in the household)</span></label><select id="householdRole" name="householdRole"><option value="">None</option><option value="head">Head</option><option value="spouse">Spouse</option><option value="child">Child</option><option value="dependent_ward">Ward (under guardianship)</option><option value="relative">Relative</option><option value="staff_other">Staff or other</option></select></div>
   </fieldset>
+  <fieldset><legend>Zaka number</legend>
+    <div class="field"><label for="zakaCard">Existing number <span class="hint">(from their paper card)</span></label><input id="zakaCard" name="zakaCard" value="<%= values.zakaCard || '' %>"></div>
+    <label class="check"><input type="checkbox" name="issueZaka" checked> Issue a number if they have none</label>
+  </fieldset>
   <fieldset><legend>Parents</legend>
     <% [['fatherId', 'Father'], ['motherId', 'Mother']].forEach(([field, label]) => { %>
       <div class="field"><label for="<%= field %>"><%= label %> <span class="hint">(save the parent first)</span></label><select id="<%= field %>" name="<%= field %>"><option value="">Not recorded</option><% parents.forEach((x) => { %><option value="<%= x.id %>"><%= x.full_name %></option><% }) %></select></div>

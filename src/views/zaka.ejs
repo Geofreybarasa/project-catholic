@@ -14,7 +14,7 @@
         <optgroup label="Households"><% households.forEach((h) => { %><option value="household:<%= h.id %>"><%= h.card ? h.card + ' · ' : '' %><%= h.name %></option><% }) %></optgroup>
         <optgroup label="Individuals"><% people.forEach((p) => { %><option value="person:<%= p.id %>"><%= p.card ? p.card + ' · ' : '' %><%= p.full_name %></option><% }) %></optgroup>
       </select></div>
-    <div class="field"><label for="type">Type</label><select id="type" name="type"><% ['zaka_tithe','jumuiya_collection','harambee','thanksgiving','other'].forEach((t) => { %><option value="<%= t %>"><%= words(t) %></option><% }) %></select></div>
+    <div class="field"><label for="type">Type</label><select id="type" name="type"><% ['zaka_tithe','jumuiya_collection','harambee','thanksgiving','building_project','diocesan_levy','other'].forEach((t) => { %><option value="<%= t %>"><%= words(t) %></option><% }) %></select></div>
     <div class="field"><label for="amount">Amount <span class="hint">(KES)</span></label><input id="amount" name="amount" inputmode="decimal" required></div>
     <div class="field"><label for="method">Paid by</label><select id="method" name="method"><% ['cash','mpesa','bank_transfer'].forEach((m) => { %><option value="<%= m %>"><%= words(m) %></option><% }) %></select></div>
     <div class="field"><label for="reference">Transaction code <span class="hint">(M-Pesa or bank)</span></label><input id="reference" name="reference"></div>
@@ -25,6 +25,10 @@
 <% if (jumuiyas.length) { %>
   <div class="card"><h2>This year by Jumuiya</h2>
     <% jumuiyas.forEach((j) => { %><div class="row"><span><%= j.name %></span><span></span><strong><%= money(j.total) %></strong></div><% }) %></div>
+<% } %>
+<% if (outstations.length) { %>
+  <div class="card"><h2>This year by outstation</h2>
+    <% outstations.forEach((o) => { %><div class="row"><span><%= o.name %></span><span></span><strong><%= money(o.total) %></strong></div><% }) %></div>
 <% } %>
 <div class="toolbar"><form class="search" method="get" action="<%= base %>" role="search">
   <input name="q" value="<%= q %>" aria-label="Search payments" placeholder="Search by name, card number or code"><button type="submit">Search</button></form></div>

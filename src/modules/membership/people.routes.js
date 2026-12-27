@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requirePermission } from '../../middleware/permissions.js';
 import { personSchema } from './people.schema.js';
-import { searchPeople, getPerson, formOptions, addPerson } from './people.service.js';
+import { searchPeople, getPerson, formOptions, addPerson, issueZaka } from './people.service.js';
 import { inviteMember } from './invite.service.js';
 import { addToGroup } from './groups.service.js';
 import { getHistory, currentGroups } from './edit.service.js';
@@ -47,11 +47,22 @@ peopleRoutes.post(path, can, async (req, res) => {
     await addPerson(Number(req.params.institutionId), req.session.userId, result.data);
     return showForm(req, res, 200, 'Member saved. You can add another.');
   } catch (error) {
+    if (error.code === '23505') return showForm(req, res, 409, 'That Zaka number is already used.', req.body);
     if (['NOT_PARISH', 'UNKNOWN_PARENT'].includes(error.message) || error.code === '23503') {
       return showForm(req, res, 400, 'Check the household, outstation and parents.', req.body);
     }
     throw error;
   }
+});
+
+peopleRoutes.post(`${path}/issue-zaka`, can, async (req, res) => {
+  await issueZaka(Number(req.params.institutionId), req.session.userId, null);
+  return showList(req, res, 200, 'Zaka numbers issued to everyone who had none.');
+});
+
+peopleRoutes.post(`${path}/:personId/zaka`, can, async (req, res) => {
+  await issueZaka(Number(req.params.institutionId), req.session.userId, Number(req.params.personId) || 0);
+  return showPerson(req, res, 200, 'Zaka number issued.');
 });
 
 peopleRoutes.post(`${path}/:personId/invite`, can, async (req, res) => {

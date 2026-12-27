@@ -1,6 +1,7 @@
 <%- include('partials/panel-top', { title: 'Members', active: 'members' }) %>
 <% const base = '/institutions/' + parishId + '/people'; %>
 <% const label = (v) => v ? String(v).replaceAll('_', ' ') : '—'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
 <div class="toolbar">
   <form class="search" method="get" action="<%= base %>" role="search">
     <input name="q" value="<%= q %>" aria-label="Search members" placeholder="Search by name, phone or Zaka card">
@@ -8,8 +9,12 @@
   </form>
   <a class="button" href="<%= base %>/new">+ Add member</a>
 </div>
+<form class="inline" method="post" action="<%= base %>/issue-zaka">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <button type="submit">Issue Zaka numbers to all without one</button>
+</form>
 <p class="hint">Showing <%= first %>–<%= last %> of <%= total %></p>
-<% const columns = [['full_name', 'Name'], ['gender', 'Gender'], ['date_of_birth', 'Born'], ['phone', 'Phone'], ['email', 'Email'],
+<% const columns = [['full_name', 'Name'], ['zaka_number', 'Zaka no.'], ['gender', 'Gender'], ['date_of_birth', 'Born'], ['phone', 'Phone'], ['email', 'Email'],
   ['outstation', 'Outstation'], ['household', 'Household'], ['household_role', 'Role'], ['father', 'Father'], ['mother', 'Mother'],
   ['groups', 'Groups'], ['religious_status', 'Religious status'], ['standing', 'Standing'], ['status', 'Record'], ['account', 'Account']]; %>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Members table">
@@ -22,7 +27,7 @@
           <th scope="row"><a href="<%= base %>/<%= p.id %>"><%= p.full_name %></a></th>
           <% columns.slice(1).forEach(([key, title]) => { %>
             <td data-label="<%= title %>"><%= key === 'outstation' ? (p.outstation || 'Main church')
-              : ['email', 'father', 'mother', 'household', 'groups', 'date_of_birth', 'phone'].includes(key) ? (p[key] || '—') : label(p[key]) %></td>
+              : ['zaka_number', 'email', 'father', 'mother', 'household', 'groups', 'date_of_birth', 'phone'].includes(key) ? (p[key] || '—') : label(p[key]) %></td>
           <% }) %>
         </tr>
       <% }) %>
