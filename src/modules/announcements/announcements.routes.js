@@ -42,7 +42,7 @@ announcementRoutes.post(base, draft, async (req, res) => {
       { title, body, alt, audience, unitId: unit ? Number(unit) : null, status: action === 'publish' ? 'published' : 'draft' },
       req.file);
   } catch (error) {
-    if (error.message === 'BAD_IMAGE') return fail('That file is not an image we can read.');
+    if (error.message === 'BAD_IMAGE') return fail('Image not accepted. Use JPG, PNG or WebP, 400 to 6000 pixels wide, no taller than 6000, up to 5 MB.');
     if (error.code === '23503') return fail('That group is not in this parish.');
     throw error;
   }

@@ -12,6 +12,7 @@ import { peopleRoutes } from './modules/membership/people.routes.js';
 import { sacramentRoutes } from './modules/membership/sacraments.routes.js';
 import { announcementUpload } from './modules/announcements/announcements.upload.js';
 import { announcementRoutes } from './modules/announcements/announcements.routes.js';
+import { messageRoutes } from './modules/messages/messages.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -52,6 +53,7 @@ app.use(unitRoutes);
 app.use(peopleRoutes);
 app.use(sacramentRoutes);
 app.use(announcementRoutes);
+app.use(messageRoutes);
 
 app.get('/', (req, res) => {
   res.redirect(req.session.userId ? '/my' : '/login');

@@ -12,7 +12,7 @@
         <% units.forEach((u) => { %><option value="unit:<%= u.id %>">Only <%= u.name %> (<%= u.type %>)</option><% }) %>
       </select></div>
     <div class="field wide"><label for="body">Message</label><textarea id="body" name="body" rows="5" maxlength="5000" required><%= values.body || '' %></textarea></div>
-    <div class="field"><label for="image">Image <span class="hint">(optional, up to 5 MB)</span></label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="field"><label for="image">Image <span class="hint">(optional: JPG, PNG or WebP, up to 5 MB, 400–6000 pixels wide)</span></label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
     <div class="field"><label for="alt">Image description <span class="hint">(needed with an image)</span></label><input id="alt" name="alt" maxlength="160" value="<%= values.alt || '' %>"></div>
   </fieldset>
   <button type="submit" name="action" value="publish">Publish</button>

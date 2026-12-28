@@ -28,8 +28,13 @@ export function listForStaff(parishId) {
 export async function createAnnouncement(parishId, actorId, data, file) {
   // Re-saving as WebP checks it really is an image and drops location data
   let image, key;
-  if (file) {
+    if (file) {
+    // The file's real contents are checked, not its name
     try {
+      const info = await sharp(file.buffer).metadata();
+      if (!['jpeg', 'png', 'webp'].includes(info.format)) throw new Error('type');
+      if (info.width < 400 || info.width > 6000 || info.height > 6000) throw new Error('size');
+      // Re-saving as WebP drops hidden data, including the location
       image = await sharp(file.buffer).rotate().resize({ width: 1600, withoutEnlargement: true }).webp().toBuffer();
     } catch {
       throw new Error('BAD_IMAGE');

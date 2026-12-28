@@ -7,55 +7,77 @@
   <link rel="stylesheet" href="/css/member.css">
 </head>
 <body>
-  <% const links = [['#home', 'Home'], ['#announcements', 'Announcements'], ['#details', 'My details'], ['#family', 'My family'], ['#giving', 'My giving'], ['#mass', 'Mass times'], ['#groups', 'My groups'], ['#sacraments', 'My sacraments']]; %>
+  <% const links = [['home', 'Home'], ['details', 'My details'], ['family', 'My family'], ['groups', 'My groups'],
+    ['sacraments', 'My sacraments'], ['giving', 'My giving'], ['messages', 'Message the parish']]; %>
+  <% const words = (v) => String(v).replaceAll('_', ' '); %>
+  <% const money = (v) => 'KES ' + Number(v).toLocaleString('en-KE'); %>
   <details class="mobile-menu glass">
     <summary><strong class="gold">Mkatoliki</strong><span aria-label="Menu">☰</span></summary>
-    <% links.forEach(([href, label]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
+    <% links.forEach(([key, label]) => { %><a href="/my?view=<%= key %>" <%- key === view ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
   </details>
   <div class="layout">
     <nav class="side glass" aria-label="Member menu">
       <strong class="brand">Mkatoliki</strong>
-      <% links.forEach(([href, label]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
+      <% links.forEach(([key, label]) => { %><a href="/my?view=<%= key %>" <%- key === view ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
       <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
     </nav>
-    <main id="home">
-      <h1>Welcome, <%= record.full_name.split(' ')[0] %></h1>
+    <main>
+      <h1><%= view === 'home' ? 'Welcome, ' + record.full_name.split(' ')[0] : links.find(([key]) => key === view)[1] %></h1>
       <p class="sub"><%= record.parish %> · <%= record.outstation || 'Main church' %></p>
-      <section class="glass" id="announcements">
-        <h2>Announcements</h2>
-        <%- include('partials/announcement-list') %>
-      </section>
-      <section class="glass"><h2>News from the diocese</h2><p>Nothing new yet.</p></section>
-      <section class="glass" id="details"><h2>My details</h2>
-        <% [['Full name', record.full_name], ['Zaka number', record.zaka], ['Gender', record.gender], ['Date of birth', record.date_of_birth], ['Phone', record.phone],
-            ['Email', record.email], ['Parish', record.parish], ['Church', record.outstation || 'Main church'],
-            ['Role in household', record.household_role && record.household_role.replaceAll('_', ' ')]].forEach(([title, value]) => { %>
-          <p><span class="sub"><%= title %>:</span> <strong><%= value || 'Not recorded' %></strong></p>
+
+      <% if (view === 'home') { %>
+        <section class="glass"><h2>Announcements</h2><%- include('partials/announcement-list') %></section>
+      <% } else if (view === 'details') { %>
+        <section class="glass">
+          <% [['Full name', record.full_name], ['Zaka number', record.zaka], ['Gender', record.gender], ['Date of birth', record.date_of_birth],
+              ['Phone', record.phone], ['Email', record.email], ['Role in household', record.household_role && words(record.household_role)]].forEach(([title, value]) => { %>
+            <p><span class="sub"><%= title %>:</span> <strong><%= value || 'Not recorded' %></strong></p>
+          <% }) %>
+          <p><a href="/my?view=messages">Something wrong? Tell your parish secretary.</a></p>
+        </section>
+      <% } else if (view === 'family') { %>
+        <section class="glass">
+          <% if (!(record.family || []).length) { %><p>No relatives recorded yet.</p><% } %>
+          <% (record.family || []).forEach((f) => { %><p><span class="sub"><%= f.relation %>:</span> <strong><%= f.full_name %></strong></p><% }) %>
+          <p><a href="/my?view=messages">Something wrong? Tell your parish secretary.</a></p>
+        </section>
+      <% } else if (view === 'groups') { %>
+        <section class="glass">
+          <% if (!record.groups.length) { %><p>You are not in a group yet.</p><% } %>
+          <% record.groups.forEach((g) => { %><p><strong><%= g.name %></strong> <span class="sub">(<%= g.role %>)</span></p><% }) %>
+        </section>
+      <% } else if (view === 'sacraments') { %>
+        <section class="glass">
+          <% if (!record.sacraments.length) { %><p>None recorded yet.</p><% } %>
+          <% record.sacraments.forEach((s) => { %><p><strong><%= words(s.type) %></strong><br><span class="sub"><%= s.parish_name %> · <%= s.date || 'date unknown' %></span></p><% }) %>
+        </section>
+      <% } else if (view === 'giving') { %>
+        <section class="glass">
+          <h2>This year: <%= money(record.yearTotal || 0) %></h2>
+          <% if (!(record.giving || []).length) { %><p>No payments recorded yet.</p><% } %>
+          <% (record.giving || []).forEach((g) => { %><p><span class="sub"><%= g.date %> · <%= words(g.type) %><%= g.household ? ' (household)' : '' %>:</span> <strong><%= money(g.amount) %></strong></p><% }) %>
+        </section>
+      <% } else { %>
+        <section class="glass">
+          <% if (sent === 'yes') { %><p role="status"><strong>Message sent.</strong></p><% } %>
+          <% if (sent === 'no') { %><p role="alert"><strong>Not sent. Add a subject and a short message.</strong></p><% } %>
+          <form class="stack" method="post" action="/my/messages">
+            <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+            <label for="subject">Subject</label><input id="subject" name="subject" required minlength="3" maxlength="100">
+            <label for="message">Your message <span class="sub">(seen by the parish office)</span></label>
+            <textarea id="message" name="message" rows="5" required minlength="5" maxlength="2000"></textarea>
+            <button type="submit">Send</button>
+          </form>
+        </section>
+        <% messages.forEach((m) => { %>
+          <section class="glass">
+            <h2><%= m.subject %></h2><p class="sub"><%= m.date %></p><p class="text"><%= m.message %></p>
+            <p class="text"><strong>Parish reply:</strong> <%= m.reply || 'Not answered yet' %></p>
+          </section>
         <% }) %>
-        <p class="sub">Something wrong? Tell your parish secretary.</p>
-      </section>
-      <section class="glass" id="family"><h2>My family</h2>
-        <% if (!record.family.length) { %><p>No relatives recorded yet.</p><% } %>
-        <% record.family.forEach((f) => { %><p><span class="sub"><%= f.relation %>:</span> <strong><%= f.full_name %></strong></p><% }) %>
-        <p class="sub">Something wrong? Tell your parish secretary.</p>
-      </section>
-      <section class="glass" id="giving"><h2>My giving this year</h2>
-        <p><strong>KES <%= Number(record.yearTotal).toLocaleString('en-KE') %></strong></p>
-        <% record.giving.forEach((g) => { %><p><span class="sub"><%= g.date %> · <%= g.type.replaceAll('_', ' ') %><%= g.household ? ' (household)' : '' %>:</span> KES <%= Number(g.amount).toLocaleString('en-KE') %></p><% }) %>
-      </section>
+      <% } %>
     </main>
-    <aside>
-      <section class="glass" id="mass"><h2>Mass times</h2><p>Your parish has not added Mass times yet.</p></section>
-      <section class="glass" id="groups"><h2>My groups</h2>
-        <% if (!record.groups.length) { %><p>You are not in a group yet.</p><% } %>
-        <% record.groups.forEach((g) => { %><p><strong><%= g.name %></strong><br><span class="gold"><%= g.role %></span></p><% }) %>
-      </section>
-      <section class="glass" id="sacraments"><h2>My sacraments</h2>
-        <% if (!record.sacraments.length) { %><p>None recorded yet.</p><% } %>
-        <% record.sacraments.forEach((s) => { %><p><strong><%= s.type.replaceAll('_', ' ') %></strong><br><%= s.parish_name %> · <%= s.date || 'date unknown' %></p><% }) %>
-      </section>
-    </aside>
   </div>
 </body>
 </html>

@@ -1,0 +1,20 @@
+<%- include('partials/panel-top', { title: 'Messages from members', active: 'messages' }) %>
+<% if (note) { %><p class="notice" role="status"><%= note %></p><% } %>
+<% if (!messages.length) { %><p class="hint">No messages yet.</p><% } %>
+<% messages.forEach((m) => { %>
+  <div class="card">
+    <strong><%= m.subject %></strong> <span class="hint"><%= m.resolved_at ? 'Answered' : 'New' %></span><br>
+    <span class="hint"><%= m.full_name || 'Former member' %> · <%= m.phone || 'no phone' %> · <%= m.date %></span>
+    <p class="text"><%= m.message %></p>
+    <% if (m.reply) { %>
+      <p class="text"><strong>Reply:</strong> <%= m.reply %></p>
+    <% } else { %>
+      <form method="post" action="/institutions/<%= parishId %>/messages/<%= m.id %>/reply">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <textarea name="reply" rows="3" maxlength="2000" aria-label="Reply" required></textarea>
+        <button type="submit">Send reply</button>
+      </form>
+    <% } %>
+  </div>
+<% }) %>
+<%- include('partials/panel-bottom') %>

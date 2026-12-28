@@ -40,3 +40,10 @@ section p { margin: 0 0 8px; }
 .text { white-space: pre-line; }
 .news summary { cursor: pointer; }
 .news details[open] .preview { display: none; }
+
+/* Member pages */
+.layout { grid-template-columns: 220px minmax(0, 760px); }
+.side a[aria-current], .mobile-menu a[aria-current] { background: var(--gold); color: #17202a; font-weight: 700; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.stack input, .stack textarea { width: 100%; padding: 10px 12px; border: 1px solid #767f89; border-radius: 8px; font: inherit; }
+@media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }

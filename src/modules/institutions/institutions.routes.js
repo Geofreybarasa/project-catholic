@@ -5,6 +5,7 @@ import { myInstitutions, myRecord } from './my.service.js';
 import { parishSummary } from '../membership/people.service.js';
 import { zakaRoutes } from '../finance/zaka.routes.js';
 import { memberFeed } from '../announcements/announcements.service.js';
+import { myMessages } from '../messages/messages.service.js';
 
 export const institutionRoutes = Router();
 institutionRoutes.use(zakaRoutes);
@@ -25,7 +26,15 @@ institutionRoutes.get('/my', async (req, res) => {
     return res.render('parish-home', { ...(await parishSummary(parishRole.id)), parishId: parishRole.id });
   }
   const record = await myRecord(req.session.userId);
-  if (record && !roles.length) return res.render('member-home', { record, announcements: await memberFeed(req.session.userId) });
+  if (record && !roles.length) {
+  const views = ['home', 'details', 'family', 'groups', 'sacraments', 'giving', 'messages'];
+  const view = views.includes(req.query.view) ? req.query.view : 'home';
+  return res.render('member-home', {
+    record, view, sent: req.query.sent,
+    announcements: view === 'home' ? await memberFeed(req.session.userId) : [],
+    messages: view === 'messages' ? await myMessages(req.session.userId) : [],
+  });
+}
   res.render('my', { roles, record: undefined });
 });
 
