@@ -1,0 +1,64 @@
+<%- include('partials/panel-top', { title: 'Mass and service times', active: 'schedule' }) %>
+<% const base = '/institutions/' + parishId + '/schedule'; %>
+<% const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; %>
+<% const words = (v) => v.replaceAll('_', ' '); %>
+<% const removeButton = (what, id) => `<form class="inline" method="post" action="${base}/${what}/${Number(id)}/remove"><input type="hidden" name="_csrf" value="${csrfToken()}"><button type="submit">Remove</button></form>`; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+
+<div class="card"><h2>Next 7 days, as members see it</h2><%- include('partials/week') %></div>
+
+<form method="post" action="<%= base %>/change">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Change one date only</legend>
+    <div class="field"><label for="scheduleId">Weekly service <span class="hint">(none for a special one)</span></label>
+      <select id="scheduleId" name="scheduleId"><option value="">None: special service</option>
+        <% pattern.forEach((p) => { %><option value="<%= p.id %>"><%= DAYS[p.day_of_week] %> <%= p.start %> <%= words(p.service_type) %>, <%= p.place %></option><% }) %>
+      </select></div>
+    <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" required></div>
+    <div class="field"><label for="kind">What changes</label><select id="kind" name="kind">
+      <option value="time_changed">Time changed</option><option value="cancelled">Cancelled</option>
+      <option value="merged">Merged</option><option value="special">Special service</option></select></div>
+    <div class="field"><label for="newTime">New time <span class="hint">(not needed if cancelled)</span></label><input id="newTime" name="newTime" type="time"></div>
+    <div class="field"><label for="title">Name <span class="hint">(special service only)</span></label><input id="title" name="title" maxlength="160"></div>
+    <div class="field"><label for="reason">Reason <span class="hint">(members see this; add the place if special)</span></label><input id="reason" name="reason" maxlength="200" required></div>
+  </fieldset>
+  <button type="submit">Save change</button>
+</form>
+<% changes.forEach((c) => { %>
+  <div class="card"><strong><%= c.date %></strong> · <%= words(c.kind) %> · <%= c.title || words(c.service_type) + ' ' + c.old_time %> <%= c.new_time ? '→ ' + c.new_time : '' %><br>
+    <span class="hint"><%= c.reason %></span><%- removeButton('change', c.id) %></div>
+<% }) %>
+
+<form method="post" action="<%= base %>/service">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Add to the weekly pattern</legend>
+    <div class="field"><label for="serviceType">Service</label><select id="serviceType" name="serviceType">
+      <% ['mass','confession','adoration','catechism','office_hours'].forEach((t) => { %><option value="<%= t %>"><%= words(t) %></option><% }) %></select></div>
+    <div class="field"><label for="day">Day</label><select id="day" name="day"><% DAYS.forEach((d, i) => { %><option value="<%= i %>"><%= d %></option><% }) %></select></div>
+    <div class="field"><label for="start">Starts</label><input id="start" name="start" type="time" required></div>
+    <div class="field"><label for="end">Ends <span class="hint">(optional)</span></label><input id="end" name="end" type="time"></div>
+    <div class="field"><label for="language">Language <span class="hint">(e.g. English, Kiswahili, Kikuyu)</span></label><input id="language" name="language" maxlength="40"></div>
+    <div class="field"><label for="audience">For</label><select id="audience" name="audience"><option value="general">Everyone</option><option value="youth">Youth</option><option value="children">Children</option></select></div>
+    <div class="field"><label for="outstationId">Church</label><select id="outstationId" name="outstationId"><option value="">Main church</option>
+      <% outstations.forEach((o) => { %><option value="<%= o.id %>"><%= o.name %></option><% }) %></select></div>
+  </fieldset>
+  <button type="submit">Add service</button>
+</form>
+<% pattern.forEach((p) => { %>
+  <div class="card"><strong><%= DAYS[p.day_of_week] %> <%= p.start %></strong> <%= words(p.service_type) %> <%= p.language || '' %> · <%= p.place %><%- removeButton('service', p.id) %></div>
+<% }) %>
+
+<form method="post" action="<%= base %>/event">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Add to the yearly calendar</legend>
+    <div class="field"><label for="eventDate">Date</label><input id="eventDate" name="date" type="date" required></div>
+    <div class="field"><label for="eventTitle">Event <span class="hint">(e.g. Parish Feast Day)</span></label><input id="eventTitle" name="title" maxlength="120" required></div>
+    <div class="field"><label for="category">Type</label><select id="category" name="category"><option value="parish">Parish</option><option value="diocese">Diocese</option><option value="liturgical">Liturgical</option></select></div>
+  </fieldset>
+  <button type="submit">Add event</button>
+</form>
+<% events.forEach((e) => { %>
+  <div class="card"><strong><%= e.date %></strong> · <%= e.title %> <span class="hint"><%= e.category %></span>
+    <% if (e.parish_id) { %><%- removeButton('event', e.id) %><% } %></div>
+<% }) %>
+<%- include('partials/panel-bottom') %>

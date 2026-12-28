@@ -18,7 +18,7 @@ export async function myInstitutions(userId) {
 export function myRecord(userId) {
   return withScope({ userId }, async (db) => {
     const record = (await db.query(
-      `SELECT p.id, p.full_name, p.gender, to_char(p.date_of_birth, 'DD Mon YYYY') AS date_of_birth,
+      `SELECT  p.id, p.parish_id, p.full_name, p.gender, to_char(p.date_of_birth, 'DD Mon YYYY') AS date_of_birth,
          p.phone, p.email, p.household_role, i.name AS parish, o.name AS outstation
        FROM people p
        JOIN institutions i ON i.id = p.parish_id

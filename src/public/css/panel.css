@@ -79,3 +79,9 @@ textarea { width: 100%; padding: 12px; border: 1px solid var(--color-input-borde
   .panel .menu { overflow-x: auto; justify-content: flex-start; }
   .panel .menu a, .panel .menu form { flex: 0 0 auto; padding: 0 10px; }
 }
+
+/* Services */
+h3 { margin: 12px 0 4px; font-size: 16px; }
+.service { margin: 4px 0; }
+.badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 6px; background: #f4c76b; color: #17202a; font-size: 12px; font-weight: 700; }
+.why { font-size: 14px; color: var(--color-muted); }

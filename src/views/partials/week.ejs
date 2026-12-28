@@ -1,0 +1,13 @@
+<% if (!week.length) { %><p>No services have been added yet.</p><% } %>
+<% const BADGE = { cancelled: 'CANCELLED', time_changed: 'TIME CHANGED', merged: 'MERGED', special: 'SPECIAL' }; %>
+<% week.forEach((w, i) => { %>
+  <% if (i === 0 || week[i - 1].date !== w.date) { %><h3><%= w.date %></h3><% } %>
+  <p class="service">
+    <% if (w.kind === 'cancelled') { %><s><%= w.old_time %></s>
+    <% } else if (w.kind && w.old_time) { %><s><%= w.old_time %></s> <strong><%= w.new_time %></strong>
+    <% } else { %><strong><%= w.new_time || w.old_time %></strong><% } %>
+    <%= w.service_type.replaceAll('_', ' ') %><%= w.language ? ', ' + w.language : '' %><%= w.audience !== 'general' ? ' (' + w.audience + ')' : '' %>
+    <% if (w.kind !== 'special') { %>· <%= w.place %><% } %>
+    <% if (w.kind) { %><span class="badge"><%= BADGE[w.kind] %></span><br><span class="why"><%= w.reason %></span><% } %>
+  </p>
+<% }) %>

@@ -47,3 +47,11 @@ section p { margin: 0 0 8px; }
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .stack input, .stack textarea { width: 100%; padding: 10px 12px; border: 1px solid #767f89; border-radius: 8px; font: inherit; }
 @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Services */
+h3 { margin: 12px 0 4px; font-size: 16px; color: var(--blue); }
+.service s { color: #6b737c; }
+.badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 6px; background: var(--gold); color: #17202a; font-size: 12px; font-weight: 700; }
+.why { font-size: 14px; color: #4a5560; }
+.alert { background: #fff4d6; border: 1px solid #c98a00; border-radius: 16px; padding: 14px 18px; }
+.alert p { margin: 4px 0 0; }

@@ -6,6 +6,7 @@ import { parishSummary } from '../membership/people.service.js';
 import { zakaRoutes } from '../finance/zaka.routes.js';
 import { memberFeed } from '../announcements/announcements.service.js';
 import { myMessages } from '../messages/messages.service.js';
+import { weekFor, weeklyPattern, calendarFor } from '../schedule/schedule.service.js';
 
 export const institutionRoutes = Router();
 institutionRoutes.use(zakaRoutes);
@@ -27,12 +28,15 @@ institutionRoutes.get('/my', async (req, res) => {
   }
   const record = await myRecord(req.session.userId);
   if (record && !roles.length) {
-  const views = ['home', 'details', 'family', 'groups', 'sacraments', 'giving', 'messages'];
+  const views = ['home', 'details', 'family', 'groups', 'sacraments', 'giving', 'messages','times', 'calendar'];
   const view = views.includes(req.query.view) ? req.query.view : 'home';
   return res.render('member-home', {
     record, view, sent: req.query.sent,
     announcements: view === 'home' ? await memberFeed(req.session.userId) : [],
     messages: view === 'messages' ? await myMessages(req.session.userId) : [],
+    week: view === 'home' ? await weekFor(record.parish_id) : [],
+    pattern: view === 'times' ? await weeklyPattern(record.parish_id) : [],
+    events: view === 'calendar' ? await calendarFor(record.parish_id) : [],
   });
 }
   res.render('my', { roles, record: undefined });

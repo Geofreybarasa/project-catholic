@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/css/member.css">
 </head>
 <body>
-  <% const links = [['home', 'Home'], ['details', 'My details'], ['family', 'My family'], ['groups', 'My groups'],
+  <% const links = [['home', 'Home'],['times', 'Mass times'], ['calendar', 'Calendar'], ['details', 'My details'], ['family', 'My family'], ['groups', 'My groups'],
     ['sacraments', 'My sacraments'], ['giving', 'My giving'], ['messages', 'Message the parish']]; %>
   <% const words = (v) => String(v).replaceAll('_', ' '); %>
   <% const money = (v) => 'KES ' + Number(v).toLocaleString('en-KE'); %>
@@ -27,8 +27,28 @@
       <p class="sub"><%= record.parish %> · <%= record.outstation || 'Main church' %></p>
 
       <% if (view === 'home') { %>
-        <section class="glass"><h2>Announcements</h2><%- include('partials/announcement-list') %></section>
-      <% } else if (view === 'details') { %>
+  <% const changed = week.filter((w) => w.kind); %>
+  <% if (changed.length) { %>
+    <section class="alert" role="alert"><strong>⚠️ Changes this week</strong>
+      <% changed.forEach((w) => { %><p><%= w.date %>: <%= w.reason %></p><% }) %></section>
+  <% } %>
+  <section class="glass"><h2>Announcements</h2><%- include('partials/announcement-list') %></section>
+  <section class="glass"><h2>Next 7 days</h2><%- include('partials/week') %></section>
+<% } else if (view === 'times') { %>
+  <% const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; %>
+  <section class="glass">
+    <% if (!pattern.length) { %><p>Regular times have not been added yet.</p><% } %>
+    <% pattern.forEach((p, i) => { %>
+      <% if (i === 0 || pattern[i - 1].day_of_week !== p.day_of_week) { %><h3><%= DAYS[p.day_of_week] %></h3><% } %>
+      <p class="service"><strong><%= p.start %><%= p.finish ? '–' + p.finish : '' %></strong> <%= words(p.service_type) %><%= p.language ? ', ' + p.language : '' %><%= p.audience !== 'general' ? ' (' + p.audience + ')' : '' %> · <%= p.place %></p>
+    <% }) %>
+  </section>
+<% } else if (view === 'calendar') { %>
+  <section class="glass">
+    <% if (!events.length) { %><p>No events yet.</p><% } %>
+    <% events.forEach((e) => { %><p class="service"><strong><%= e.date %></strong> · <%= e.title %> <span class="sub">(<%= e.category %>)</span></p><% }) %>
+  </section>
+<% } else if (view === 'details') { %>
         <section class="glass">
           <% [['Full name', record.full_name], ['Zaka number', record.zaka], ['Gender', record.gender], ['Date of birth', record.date_of_birth],
               ['Phone', record.phone], ['Email', record.email], ['Role in household', record.household_role && words(record.household_role)]].forEach(([title, value]) => { %>
