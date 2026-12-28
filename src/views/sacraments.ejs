@@ -1,5 +1,6 @@
 <%- include('partials/panel-top', { title: 'Sacraments: ' + person.full_name, active: 'members' }) %>
 <p><a href="/institutions/<%= parishId %>/people">← Back to Members</a></p>
+<p><a href="/institutions/<%= parishId %>/people/<%= person.id %>/sacraments/edit">Correct a record</a></p>
 <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
 <% records.forEach((r) => { %>
   <div class="card"><strong><%= r.type.replaceAll('_', ' ') %></strong><br>

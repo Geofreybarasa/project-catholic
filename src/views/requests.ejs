@@ -1,0 +1,36 @@
+<%- include('partials/panel-top', { title: 'Parish requests and transfers', active: 'requests' }) %>
+<% const base = '/institutions/' + parishId + '/requests'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Write to another parish</legend>
+    <div class="field"><label for="kind">About</label><select id="kind" name="kind"><option value="details">Asking for details</option><option value="transfer">Transfer a member to them</option></select></div>
+    <div class="field"><label for="toParish">Parish</label><select id="toParish" name="toParish" required><option value="">Choose</option>
+      <% parishes.forEach((p) => { %><option value="<%= p.id %>"><%= p.name %> (<%= p.diocese %>)</option><% }) %></select></div>
+    <div class="field"><label for="personId">Member <span class="hint">(needed for a transfer)</span></label><select id="personId" name="personId"><option value="">None</option>
+      <% people.forEach((p) => { %><option value="<%= p.id %>"><%= p.full_name %></option><% }) %></select></div>
+    <div class="field wide"><label for="note">Note</label><textarea id="note" name="note" rows="3" maxlength="1000" required></textarea></div>
+  </fieldset>
+  <button type="submit">Send</button>
+</form>
+<% requests.forEach((r) => { %>
+  <div class="card">
+    <strong><%= r.kind === 'transfer' ? 'Transfer' : 'Details' %><%= r.person_name ? ': ' + r.person_name : '' %></strong> <span class="badge"><%= r.status %></span><br>
+    <span class="hint"><%= r.incoming ? 'From ' + r.from_name : 'To ' + r.to_name %> · <%= r.date %></span>
+    <p class="text"><%= r.note %></p>
+    <% if (r.reply) { %><p class="text"><strong>Reply:</strong> <%= r.reply %></p><% } %>
+    <% if (r.incoming && r.status === 'pending') { %>
+      <form method="post" action="<%= base %>/<%= r.id %>/answer">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <textarea name="reply" rows="2" aria-label="Reply" maxlength="1000"></textarea>
+        <% if (r.kind === 'transfer') { %>
+          <button type="submit" name="decision" value="accepted">Accept member</button>
+          <button type="submit" name="decision" value="declined">Decline</button>
+        <% } else { %>
+          <button type="submit" name="decision" value="answered">Send reply</button>
+        <% } %>
+      </form>
+    <% } %>
+  </div>
+<% }) %>
+<%- include('partials/panel-bottom') %>

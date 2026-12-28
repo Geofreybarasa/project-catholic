@@ -34,6 +34,13 @@
     <button type="submit">Issue Zaka number</button>
   </form>
 <% } %>
+<form class="card" method="post" action="<%= base %>/<%= person.id %>/household">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <strong>Start their own family</strong>
+  <input name="name" aria-label="New household name" placeholder="New household name" required minlength="3">
+  <label class="check"><input type="checkbox" name="children" checked> Bring their children in the old household</label>
+  <button type="submit">Create household and Zaka number</button>
+</form>
 <h2>Current groups</h2>
 <% if (!memberships.length) { %><p class="hint">None.</p><% } %>
 <% memberships.forEach((g) => { %>

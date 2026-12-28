@@ -1,0 +1,19 @@
+<%- include('partials/panel-top', { title: 'Correct sacraments: ' + person.full_name, active: 'members' }) %>
+<% const base = '/institutions/' + parishId + '/people/' + person.id; %>
+<p><a href="<%= base %>/sacraments">← Back to sacraments</a></p>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<% if (!records.length) { %><p class="hint">Nothing recorded yet.</p><% } %>
+<% records.forEach((r) => { %>
+  <form method="post" action="<%= base %>/sacraments/<%= r.id %>/edit">
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <fieldset><legend><%= r.type.replaceAll('_', ' ') %></legend>
+      <div class="field"><label>Parish <input name="parishName" required value="<%= r.parish_name %>"></label></div>
+      <div class="field"><label>Date <input name="date" type="date" value="<%= r.date || '' %>"></label></div>
+      <div class="field"><label>Minister <input name="minister" value="<%= r.minister_name || '' %>"></label></div>
+      <div class="field"><label>Register number <input name="registerNumber" value="<%= r.register_number || '' %>"></label></div>
+      <div class="field"><label>Sponsors <input name="sponsors" value="<%= r.sponsors || '' %>"></label></div>
+    </fieldset>
+    <button type="submit">Save correction</button>
+  </form>
+<% }) %>
+<%- include('partials/panel-bottom') %>
