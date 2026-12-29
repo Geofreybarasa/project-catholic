@@ -1,0 +1,24 @@
+<%- include('partials/panel-top', { title: 'Certificates', active: 'certificates' }) %>
+<% const base = '/institutions/' + parishId + '/certificates'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Issue a certificate</legend>
+    <div class="field"><label for="personId">Member</label><select id="personId" name="personId" required><option value="">Choose</option>
+      <% people.forEach((p) => { %><option value="<%= p.id %>"><%= p.full_name %></option><% }) %></select></div>
+    <div class="field"><label for="type">Certificate</label><select id="type" name="type">
+      <% types.forEach((t) => { %><option value="<%= t %>"><%= t.replaceAll('_', ' ') %></option><% }) %></select></div>
+  </fieldset>
+  <button type="submit">Issue</button>
+</form>
+<% list.forEach((c) => { %>
+  <div class="card"><strong><%= c.name %></strong> · <%= c.type.replaceAll('_', ' ') %> · <%= c.issued %>
+    <p><a href="/verify/<%= c.token %>" target="_blank">Open and print</a></p>
+    <% if (c.revoked_at) { %><p class="hint">Revoked</p><% } else { %>
+      <form class="inline" method="post" action="<%= base %>/<%= c.id %>/revoke">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <input name="reason" aria-label="Reason" placeholder="Reason" required><button type="submit">Revoke</button>
+      </form>
+    <% } %></div>
+<% }) %>
+<%- include('partials/panel-bottom') %>
