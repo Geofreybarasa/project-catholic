@@ -17,6 +17,7 @@ import { scheduleRoutes } from './modules/schedule/schedule.routes.js';
 import { recordRoutes } from './modules/records/records.routes.js';
 import { siteSettings } from './modules/settings/site.js';
 import { settingsRoutes } from './modules/settings/settings.routes.js';
+import { certificateRoutes } from './modules/certificates/certificates.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -62,6 +63,7 @@ app.use(messageRoutes);
 app.use(scheduleRoutes);
 app.use(recordRoutes);
 app.use(settingsRoutes);
+app.use(certificateRoutes);
 
 app.get('/', (req, res) => {
   res.redirect(req.session.userId ? '/my' : '/login');
