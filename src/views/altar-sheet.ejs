@@ -1,0 +1,8 @@
+<%- include('partials/panel-top', { title: 'Altar sheet ' + date, active: 'care' }) %>
+<form class="inline" method="get"><input type="date" name="date" value="<%= date %>" aria-label="Date"><button>Show</button></form>
+<% if (!rows.length) { %><p>No approved intentions for this date.</p><% } %>
+<% rows.forEach((r, i) => { %>
+  <% if (i === 0 || rows[i - 1].time !== r.time) { %><h2><%= r.time %></h2><% } %>
+  <p><strong><%= r.type.replaceAll('_', ' ') %>:</strong> <%= r.intention %></p>
+<% }) %>
+<%- include('partials/panel-bottom') %>

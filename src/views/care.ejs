@@ -1,0 +1,27 @@
+<%- include('partials/panel-top', { title: 'Intentions and sick calls', active: 'care' }) %>
+<% const base = '/institutions/' + parishId + '/care'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<p><a class="button" href="/institutions/<%= parishId %>/altar-sheet">Today’s altar sheet</a></p>
+<h2>Sick calls and visits</h2>
+<% calls.forEach((c) => { %>
+  <div class="card"><strong><%= c.urgent ? '⚠️ URGENT · ' : '' %><%= c.type.replaceAll('_', ' ') %></strong>: <%= c.contact %> · <a href="tel:<%= c.phone %>"><%= c.phone %></a><br><span class="hint"><%= c.directions %></span>
+    <form class="inline" method="post" action="<%= base %>/call/<%= c.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <input name="assigned" aria-label="Priest or catechist" placeholder="Assign to" value="<%= c.assigned || '' %>">
+      <button name="action" value="assign">Assign</button><button name="action" value="done">Done</button></form></div>
+<% }) %>
+<h2>Mass intentions</h2>
+<% intentions.forEach((i) => { %>
+  <div class="card"><strong><%= i.date %> <%= i.time || '' %></strong> · <%= i.type.replaceAll('_', ' ') %>: <%= i.intention %><br><span class="hint">From <%= i.requester %></span>
+    <form class="inline" method="post" action="<%= base %>/intention/<%= i.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <select name="status" aria-label="Status"><% ['pending','approved','completed','declined'].forEach((s) => { %><option <%- s === i.status ? 'selected' : '' %>><%= s %></option><% }) %></select>
+      <select name="payment" aria-label="Offering"><% ['unpaid','paid_mpesa','paid_cash','waived'].forEach((s) => { %><option <%- s === i.payment ? 'selected' : '' %>><%= s %></option><% }) %></select>
+      <button>Save</button></form></div>
+<% }) %>
+<% [['intention', 'Record a walk-in intention'], ['care', 'Record a call or visit']].forEach(([what, label]) => { %>
+  <form method="post" action="<%= base %>/add/<%= what %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <fieldset><legend><%= label %></legend>
+      <% if (what === 'intention') { %><div class="field"><label>Requested by <input name="requester" required></label></div><% } %>
+      <%- include('partials/care-fields', { what }) %></fieldset>
+    <button type="submit">Add</button></form>
+<% }) %>
+<%- include('partials/panel-bottom') %>

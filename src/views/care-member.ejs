@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intentions and sick calls | Mkatoliki</title><link rel="stylesheet" href="/css/main.css"></head>
+<body>
+  <header><h1>Intentions and sick calls</h1></header>
+  <main>
+    <p><a href="/my">← Back</a></p>
+    <p class="notice"><strong>Someone gravely ill? Phone the priest or parish now<%= parish.contact ? ': ' + parish.contact : '' %>.</strong> This form is not watched all the time.</p>
+    <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+    <% [['intention', 'Mass intention'], ['care', 'Visit or sick call']].forEach(([what, label]) => { %>
+      <form method="post" action="/my/care/<%= what %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <fieldset><legend><%= label %></legend><%- include('partials/care-fields', { what }) %></fieldset>
+        <button type="submit">Send</button>
+      </form>
+    <% }) %>
+    <% mine.forEach((m) => { %><div class="card"><%= m.what.replaceAll('_', ' ') %> · <%= m.date %> · <strong><%= m.status %></strong></div><% }) %>
+  </main>
+</body>
+</html>
