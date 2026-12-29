@@ -16,8 +16,9 @@ export async function siteSettings(req, res, next) {
      FROM institutions i LEFT JOIN institution_settings s ON s.institution_id = i.id
      WHERE i.id = coalesce($2::bigint,
        (SELECT parish_id FROM people WHERE user_id = $1),
-       (SELECT institution_id FROM role_assignments
-         WHERE user_id = $1 AND (ends_at IS NULL OR ends_at > now()) LIMIT 1))`,
+       (SELECT a.institution_id FROM role_assignments a JOIN institutions x ON x.id = a.institution_id
+         WHERE a.user_id = $1 AND (a.ends_at IS NULL OR a.ends_at > now())
+         ORDER BY (x.type = 'parish') DESC LIMIT 1))`,
     [userId, fromPath])).rows[0]);
   const site = row ?? DEFAULTS;
   res.locals.site = site;

@@ -22,7 +22,7 @@ const logInvite = (token) => {
 institutionRoutes.get('/my', async (req, res) => {
   if (!req.session.userId) return res.redirect('/login');
   const roles = await myInstitutions(req.session.userId);
-  const parishRole = roles.find((r) => r.type === 'parish' && r.role === 'parish_secretary');
+  const parishRole = roles.find((r) => r.type === 'parish' && ['parish_secretary', 'parish_priest', 'assistant_priest'].includes(r.role));
   if (parishRole) {
     return res.render('parish-home', { ...(await parishSummary(parishRole.id)), parishId: parishRole.id });
   }

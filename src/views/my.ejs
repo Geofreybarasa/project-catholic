@@ -35,6 +35,9 @@
         <p><a href="/institutions/<%= item.id %>/units">Outstations and groups</a></p>
         <p><a href="/institutions/<%= item.id %>/people">Members</a></p>
       <% } %>
+      <% if (item.role === 'diocesan_secretary') { %>
+        <p><a href="/institutions/<%= item.id %>/clergy">Priests and deacons</a></p>
+        <% } %>
     <% }) %>
     <form method="post" action="/logout">
       <input type="hidden" name="_csrf" value="<%= csrfToken() %>">

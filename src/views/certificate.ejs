@@ -10,7 +10,7 @@
       <div class="card">
         <h2><%= certificate.type.replaceAll('_', ' ') %></h2>
         <p><strong><%= d.name %></strong><br>Born: <%= d.born || 'not recorded' %><br>Father: <%= d.father || 'not recorded' %><br>
-        Mother: <%= d.mother || 'not recorded' %><br>Parish: <%= d.parish %><br>Jumuiya: <%= d.jumuiya || 'none recorded' %><br>
+        Mother: <%= d.mother || 'not recorded' %><br>Parish: <%= d.parish %><br> Issued by: <%= d.issuedBy || 'parish office' %><br>Jumuiya: <%= d.jumuiya || 'none recorded' %><br>
         Number: MK-<%= String(certificate.id).padStart(5, '0') %><br>Issued: <%= certificate.issued %><%= certificate.expires ? ' · Expires: ' + certificate.expires : '' %></p>
         <% d.records.forEach((r) => { %><p><strong><%= r.type %></strong>: <%= r.date || 'date unknown' %>, <%= r.parish %><%= r.register ? ', register ' + r.register : '' %><%= r.sponsors ? ', sponsors ' + r.sponsors : '' %></p><% }) %>
         <img src="<%= qr %>" alt="QR code to check this certificate" width="180" height="180">

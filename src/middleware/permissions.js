@@ -7,11 +7,14 @@ export async function hasPermission(userId, permission, institutionId) {
      JOIN role_permissions p ON p.role_id = a.role_id
      JOIN users u ON u.id = a.user_id
      WHERE a.user_id = $1 AND p.permission = $2 AND u.status = 'active'
-       AND a.institution_id = $3
-       AND a.unit_id IS NULL
-       AND a.starts_at <= now() AND (a.ends_at IS NULL OR a.ends_at > now())`,
-    [userId, permission, institutionId],
-  );
+       AND a.institution_id = $3 AND a.unit_id IS NULL
+       AND a.starts_at <= now() AND (a.ends_at IS NULL OR a.ends_at > now())
+       -- Once a parish priest has an active account, these belong to him
+       AND NOT (r.name = 'parish_secretary' AND $2 IN ('announcement.publish', 'certificate.issue') AND EXISTS (
+         SELECT 1 FROM role_assignments x JOIN roles xr ON xr.id = x.role_id JOIN users xu ON xu.id = x.user_id
+         WHERE xr.name = 'parish_priest' AND x.institution_id = $3 AND xu.status = 'active'
+           AND (x.ends_at IS NULL OR x.ends_at > now())))`,
+    [userId, permission, institutionId]);
   return rowCount > 0;
 }
 

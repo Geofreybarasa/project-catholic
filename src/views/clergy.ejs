@@ -1,0 +1,22 @@
+<%- include('partials/panel-top', { title: 'Priests and deacons', active: 'clergy' }) %>
+<% const base = '/institutions/' + parishId + '/clergy'; const words = (v) => v.replaceAll('_', ' '); %>
+<% const token = '<input type="hidden" name="_csrf" value="' + csrfToken() + '">'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>"><%- token %><fieldset><legend>Register a priest or deacon</legend>
+  <div class="field"><label>Title <select name="title"><option>Rev. Fr.</option><option>Rev. Deacon</option></select></label></div>
+  <div class="field"><label>Full name <input name="name" required></label></div>
+  <div class="field"><label>Work email <input name="email" type="email" required></label></div>
+</fieldset><button>Register and invite</button></form>
+<form method="post" action="<%= base %>/post"><%- token %><fieldset><legend>Post or transfer</legend>
+  <div class="field"><label>Priest <select name="userId" required><option value="">Choose</option><% clergy.forEach((c) => { %><option value="<%= c.id %>"><%= c.clergy_title %> <%= c.full_name %></option><% }) %></select></label></div>
+  <div class="field"><label>Parish <select name="parishId" required><option value="">Choose</option><% parishes.forEach((p) => { %><option value="<%= p.id %>"><%= p.name %></option><% }) %></select></label></div>
+  <div class="field"><label>As <select name="role"><option value="parish_priest">Parish priest</option><option value="assistant_priest">Assistant priest</option></select></label></div>
+  <label class="check"><input type="checkbox" name="transfer" checked> Transfer (end his other parish postings)</label>
+</fieldset><button>Save posting</button></form>
+<% clergy.forEach((c) => { %>
+  <div class="card"><strong><%= c.clergy_title %> <%= c.full_name %></strong> <span class="hint"><%= c.status %></span>
+    <% postings.filter((p) => p.user_id === c.id).forEach((p) => { %>
+      <form class="inline" method="post" action="<%= base %>/<%= p.id %>/end"><%- token %><span><%= words(p.role) %>, <%= p.parish %>, since <%= p.since %></span><button>End posting</button></form>
+    <% }) %></div>
+<% }) %>
+<%- include('partials/panel-bottom') %>
