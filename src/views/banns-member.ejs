@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Marriage banns | Mkatoliki</title><link rel="stylesheet" href="/css/main.css"></head>
+<body><header><h1>Marriage banns</h1></header><main>
+  <p><a href="/my">← Back</a></p>
+  <p class="notice">If you know a reason why a couple should not marry, speak to the parish priest privately, in person.</p>
+  <% if (!list.length) { %><p>No banns at present.</p><% } %>
+  <% list.forEach((b) => { %><div class="card"><strong><%= b.groom %></strong><br><%= b.groom_details %><p>and</p><strong><%= b.bride %></strong><br><%= b.bride_details %></div><% }) %>
+</main></body>
+</html>
