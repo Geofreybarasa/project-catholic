@@ -1,0 +1,23 @@
+<%- include('partials/panel-top', { title: 'Settings', active: 'settings' }) %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="/institutions/<%= parishId %>/settings">
+  <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <fieldset><legend>Parish details</legend>
+    <div class="field"><label for="county">County</label><input id="county" name="county" value="<%= settings.county || '' %>"></div>
+    <div class="field"><label for="town">Town or estate</label><input id="town" name="town" value="<%= settings.town || '' %>"></div>
+    <div class="field"><label for="contact">Contact <span class="hint">(phone or email of the office)</span></label><input id="contact" name="contact" value="<%= settings.contact || '' %>"></div>
+    <div class="field wide"><label for="history">About the parish</label><textarea id="history" name="history" rows="4"><%= settings.history || '' %></textarea></div>
+  </fieldset>
+  <fieldset><legend>Look and welcome</legend>
+    <div class="field"><label for="theme">Main colour</label><select id="theme" name="theme">
+      <% ['blue','green','maroon','purple'].forEach((t) => { %><option value="<%= t %>" <%- t === (settings.theme || 'blue') ? 'selected' : '' %>><%= t %></option><% }) %></select></div>
+    <div class="field wide"><label for="welcome">Welcome message <span class="hint">(members see it on their home page)</span></label><input id="welcome" name="welcome" maxlength="200" value="<%= settings.welcome_message || '' %>"></div>
+  </fieldset>
+  <fieldset><legend>What members can use</legend>
+    <% [['showFamily', 'My family', settings.show_family], ['showGiving', 'My giving', settings.show_giving], ['allowMessages', 'Message the parish', settings.allow_messages]].forEach(([name, label, on]) => { %>
+      <label class="check"><input type="checkbox" name="<%= name %>" <%- on === false ? '' : 'checked' %>> <%= label %></label>
+    <% }) %>
+  </fieldset>
+  <button type="submit">Save settings</button>
+</form>
+<%- include('partials/panel-bottom') %>

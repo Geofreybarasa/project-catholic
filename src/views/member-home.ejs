@@ -6,26 +6,29 @@
   <title>Home | Mkatoliki</title>
   <link rel="stylesheet" href="/css/member.css">
 </head>
-<body>
+<body class="theme-<%= site.theme %>">
   <% const links = [['home', 'Home'],['times', 'Mass times'], ['calendar', 'Calendar'], ['details', 'My details'], ['family', 'My family'], ['groups', 'My groups'],
     ['sacraments', 'My sacraments'], ['giving', 'My giving'], ['messages', 'Message the parish']]; %>
+  <% const off = { family: !site.showFamily, giving: !site.showGiving, messages: !site.allowMessages }; %>
+<% const shown = links.filter(([key]) => !off[key]); %>
   <% const words = (v) => String(v).replaceAll('_', ' '); %>
   <% const money = (v) => 'KES ' + Number(v).toLocaleString('en-KE'); %>
   <details class="mobile-menu glass">
     <summary><strong class="gold">Mkatoliki</strong><span aria-label="Menu">☰</span></summary>
-    <% links.forEach(([key, label]) => { %><a href="/my?view=<%= key %>" <%- key === view ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
+    <% shown.forEach(([key, label]) => { %><a href="/my?view=<%= key %>" <%- key === view ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
   </details>
   <div class="layout">
     <nav class="side glass" aria-label="Member menu">
       <strong class="brand">Mkatoliki</strong>
-      <% links.forEach(([key, label]) => { %><a href="/my?view=<%= key %>" <%- key === view ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
+      <% shown.forEach(([key, label]) => { %><a href="/my?view=<%= key %>" <%- key === view ? 'aria-current="page"' : '' %>><%= label %></a><% }) %>
       <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
     </nav>
     <main>
       <h1><%= view === 'home' ? 'Welcome, ' + record.full_name.split(' ')[0] : links.find(([key]) => key === view)[1] %></h1>
       <p class="sub"><%= record.parish %> · <%= record.outstation || 'Main church' %></p>
-
+      <% if (view === 'home' && site.welcome) { %><p><%= site.welcome %></p><% } %>
+<p><a href="/account/password">Change password</a></p>
       <% if (view === 'home') { %>
   <% const changed = week.filter((w) => w.kind); %>
   <% if (changed.length) { %>

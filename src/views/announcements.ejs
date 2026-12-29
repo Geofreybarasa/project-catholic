@@ -7,7 +7,7 @@
     <div class="field"><label for="title">Title <span class="hint">(short and clear)</span></label><input id="title" name="title" maxlength="120" required value="<%= values.title || '' %>"></div>
     <div class="field"><label for="audience">Who can see it</label>
       <select id="audience" name="audience">
-        <option value="parishioners">All parish members</option>
+        <option value="parishioners"><%= site.level === 'parish' ? 'All parish members' : 'All members below this level' %></option>
         <option value="public">Public</option>
         <% units.forEach((u) => { %><option value="unit:<%= u.id %>">Only <%= u.name %> (<%= u.type %>)</option><% }) %>
       </select></div>

@@ -7,7 +7,8 @@ import { withScope } from '../../config/db.js';
 export const UPLOADS = path.resolve('uploads');
 
 const FIELDS = `a.id, a.title, a.body, a.status, a.audience, u.name AS unit,
-  to_char(a.publish_at, 'DD Mon YYYY') AS date, img.alt_text AS alt`;
+  to_char(a.publish_at, 'DD Mon YYYY') AS date, img.alt_text AS alt,
+  (SELECT name FROM institutions i WHERE i.id = a.institution_id) AS source`;
 const JOINS = `FROM announcements a
   LEFT JOIN parish_units u ON u.id = a.unit_id
   LEFT JOIN announcement_images img ON img.announcement_id = a.id`;

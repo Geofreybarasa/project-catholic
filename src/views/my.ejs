@@ -22,6 +22,10 @@
     <% roles.forEach((item) => { %>
       <h2><%= item.name %></h2>
       <p>Your role: <%= item.role.replaceAll('_', ' ') %></p>
+      <% if (['diocesan_secretary','provincial_secretary','national_secretary'].includes(item.role)) { %>
+  <p><a href="/institutions/<%= item.id %>/announcements">Announcements</a></p>
+<% } %>
+<p><a href="/account/password">Change password</a></p>
       <% if (item.role === 'platform_admin') { %>
         <p><a href="/institutions/<%= item.id %>/invite-national">Invite national secretary</a></p>
       <% } else if (item.can_create) { %>

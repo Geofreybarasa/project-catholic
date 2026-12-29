@@ -55,3 +55,8 @@ h3 { margin: 12px 0 4px; font-size: 16px; color: var(--blue); }
 .why { font-size: 14px; color: #4a5560; }
 .alert { background: #fff4d6; border: 1px solid #c98a00; border-radius: 16px; padding: 14px 18px; }
 .alert p { margin: 4px 0 0; }
+
+/* Parish colour choices */
+.theme-green { --blue: #1e5b3a; }
+.theme-maroon { --blue: #7a2030; }
+.theme-purple { --blue: #4b2a78; }

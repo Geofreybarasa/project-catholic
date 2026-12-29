@@ -85,3 +85,8 @@ h3 { margin: 12px 0 4px; font-size: 16px; }
 .service { margin: 4px 0; }
 .badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 6px; background: #f4c76b; color: #17202a; font-size: 12px; font-weight: 700; }
 .why { font-size: 14px; color: var(--color-muted); }
+
+/* Parish colour choices */
+.theme-green { --color-primary: #1e5b3a; }
+.theme-maroon { --color-primary: #7a2030; }
+.theme-purple { --color-primary: #4b2a78; }

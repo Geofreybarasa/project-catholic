@@ -15,6 +15,8 @@ import { announcementRoutes } from './modules/announcements/announcements.routes
 import { messageRoutes } from './modules/messages/messages.routes.js';
 import { scheduleRoutes } from './modules/schedule/schedule.routes.js';
 import { recordRoutes } from './modules/records/records.routes.js';
+import { siteSettings } from './modules/settings/site.js';
+import { settingsRoutes } from './modules/settings/settings.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -49,6 +51,7 @@ app.use((req, res, next) => {
   res.locals.csrfToken = () => generateToken(req);
   next();
 });
+app.use(siteSettings);
 app.use(authRoutes);
 app.use(institutionRoutes);
 app.use(unitRoutes);
@@ -58,6 +61,7 @@ app.use(announcementRoutes);
 app.use(messageRoutes);
 app.use(scheduleRoutes);
 app.use(recordRoutes);
+app.use(settingsRoutes);
 
 app.get('/', (req, res) => {
   res.redirect(req.session.userId ? '/my' : '/login');
