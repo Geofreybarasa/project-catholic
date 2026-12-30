@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/print.css"><title>Marriage banns | <%= parish %></title></head>
+<body><main>
+  <button class="no-print" id="print">Print or save as PDF</button>
+  <h1><%= parish %></h1><h2>Banns of Marriage</h2>
+  <% if (!banns.length) { %><p>No current banns.</p><% } %>
+  <% banns.forEach((b) => { %><div class="card"><strong><%= b.groom %></strong><br><%= b.groom_details %><p>and</p><strong><%= b.bride %></strong><br><%= b.bride_details %><p class="hint">Readings: <%= b.first %>, <%= b.second %>, <%= b.third %></p></div><% }) %>
+  <p>If you know a reason why any of these persons should not marry, tell the parish priest.</p>
+</main><script src="/js/print.js"></script></body></html>

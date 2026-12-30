@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/print.css"><title>Find a church | Mkatoliki</title></head>
+<body><header><h1>Find a church</h1></header><main>
+  <form method="get" action="/churches" role="search"><label for="q">Parish, town or county</label><input id="q" name="q" value="<%= q %>"><button>Search</button></form>
+  <% if (!churches.length) { %><p>No church found.</p><% } %>
+  <% churches.forEach((c) => { %><div class="card"><a href="/churches/<%= c.id %>"><strong><%= c.name %></strong></a><br><span class="hint"><%= [c.town, c.county].filter(Boolean).join(', ') %></span></div><% }) %>
+  <form method="get" action="/check-certificate"><label for="code">Check a certificate (paste its link or code)</label><input id="code" name="code" required><button>Check</button></form>
+  <p><a href="/login">Sign in</a></p>
+</main></body></html>

@@ -6,6 +6,7 @@
   <title><%= title %> | Mkatoliki</title>
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="/css/panel.css">
+  <link rel="stylesheet" href="/css/print.css">
 </head>
 <body class="panel theme-<%= site.theme %>">
   <% const base = '/institutions/' + parishId; %>
@@ -17,7 +18,7 @@
     : [['home', 'Home', '/my'], ['news', 'Announcements', base + '/announcements'], ...(site.level === 'diocese' ? [['clergy', 'Priests', base + '/clergy']] : []), ['password', 'Password', '/account/password']]; %>
   <nav class="menu" aria-label="Menu">
     <strong class="brand">Mkatoliki</strong>
-    <% menu.forEach(([key, label, href]) => { %>
+    <% menu.filter(([key]) => !locals.can || locals.can[key] !== false).forEach(([key, label, href]) => { %>
       <a href="<%= href %>" <%- key === active ? 'aria-current="page"' : '' %>><%= label %></a>
     <% }) %>
     <form method="post" action="/logout">

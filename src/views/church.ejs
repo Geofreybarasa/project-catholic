@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/print.css"><title><%= church.name %> | Mkatoliki</title></head>
+<body><header><h1><%= church.name %></h1></header><main>
+  <p><a href="/churches">← All churches</a></p>
+  <p class="hint"><%= [church.town, church.county, church.contact].filter(Boolean).join(' · ') %></p>
+  <% today.forEach((t) => { %><p class="notice">Today: <strong><%= t.title %></strong></p><% }) %>
+  <h2>Next 7 days</h2><%- include('partials/week') %>
+  <h2>Regular times</h2>
+  <% const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; %>
+  <% pattern.forEach((p) => { %><p><strong><%= DAYS[p.day_of_week] %> <%= p.start %></strong> <%= p.service_type.replaceAll('_', ' ') %><%= p.language ? ', ' + p.language : '' %> · <%= p.place %></p><% }) %>
+  <h2>Announcements</h2>
+  <% if (!news.length) { %><p>No public announcements.</p><% } %>
+  <% news.forEach((n) => { %><div class="card"><strong><%= n.title %></strong> <span class="hint"><%= n.date %></span><p style="white-space:pre-line"><%= n.body %></p></div><% }) %>
+</main></body></html>

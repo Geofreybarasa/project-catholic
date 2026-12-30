@@ -1,0 +1,6 @@
+@media print {
+  .menu, .no-print, form, header { display: none !important; }
+  body, body.panel { background: #fff !important; display: block !important; }
+  main, .panel main { max-width: none !important; padding: 0 !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+}
