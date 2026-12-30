@@ -161,7 +161,8 @@ async function run() {
       const pmcId = await getOrCreateUnit(parishId, 'other', 'Pontifical Missionary Childhood (PMC)', `${p.code}PMC`, null);
 
       // Clean previous E2E households/people for idempotency
-      //await client.query(`DELETE FROM contributions WHERE parish_id = $1`, [parishId]);
+      await client.query(`DELETE FROM certificates WHERE parish_id = $1`, [parishId]);
+      await client.query(`DELETE FROM contributions WHERE parish_id = $1`, [parishId]);
       await client.query(`DELETE FROM enrollments WHERE parish_id = $1`, [parishId]);
       await client.query(`DELETE FROM group_memberships WHERE parish_id = $1`, [parishId]);
       await client.query(`DELETE FROM sacrament_records WHERE person_id IN (SELECT id FROM people WHERE parish_id = $1)`, [parishId]);
@@ -253,22 +254,17 @@ async function run() {
       );
       await client.query(
         `INSERT INTO service_exceptions (parish_id, schedule_id, target_date, kind, new_start_time, title, reason)
-         VALUES ($1, $2, CURRENT_DATE + INTERVAL '7 days', 'time_changed', '10:00:00', 'Parish Family Day Mass', 'Merged for Annual Zaka Thanksgiving')`,
+         VALUES ($1, $2, CURRENT_DATE + ((7 - EXTRACT(DOW FROM CURRENT_DATE)::int) % 7), 'time_changed', '10:00:00', 'Parish Family Day Mass', 'Merged for Annual Zaka Thanksgiving')`,
         [parishId, schedRes.rows[0].id]
       );
 
       // 8. QR-CODE VERIFIABLE CERTIFICATE (Switch RLS user to Parish Priest)
       await setRlsContext(priestUser, parishId);
-      await client.query(`DELETE FROM certificates WHERE parish_id = $1`, [parishId]);
+      //await client.query(`DELETE FROM certificates WHERE parish_id = $1`, [parishId]);
       const certToken = crypto.randomBytes(16).toString('hex');
-      const snapshot = {
-        full_name: `John Mwangi (${p.code})`,
-        parish: p.name,
-        baptism: `${p.code}/BAP/101`,
-        confirmation: `${p.code}/CON/55`,
-        matrimony: `${p.code}/MAT/19`,
-        standing: 'practising'
-      };
+      const snapshot = { name: `John Mwangi (${p.code})`, parish: p.name, records: [
+  { type: 'baptism', parish: p.name, date: '10 Aug 1980', register: `${p.code}/BAP/101` },
+] };
       await client.query(
         `INSERT INTO certificates (token, parish_id, person_id, type, snapshot, issued_by, issued_at, expires_at)
          VALUES ($1, $2, $3, 'baptism_extract', $4, $5, NOW(), NOW() + INTERVAL '6 months')`,

@@ -21,6 +21,7 @@ import { certificateRoutes } from './modules/certificates/certificates.routes.js
 import { careRoutes } from './modules/care/care.routes.js';
 import { formationRoutes } from './modules/formation/formation.routes.js';
 import { clergyRoutes } from './modules/clergy/clergy.routes.js';
+import { workspaceRoutes } from './modules/workspaces/workspaces.routes.js';
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url));
 const production = process.env.NODE_ENV === 'production';
@@ -70,6 +71,7 @@ app.use(certificateRoutes);
 app.use(careRoutes);
 app.use(formationRoutes);
 app.use(clergyRoutes);
+app.use(workspaceRoutes);
 
 app.get('/', (req, res) => {
   res.redirect(req.session.userId ? '/my' : '/login');
