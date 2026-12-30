@@ -1,0 +1,15 @@
+<%- include('partials/shell-top', { title: 'Deaneries' }) %>
+<% const base = '/institutions/' + dioceseId + '/deaneries'; const token = '<input type="hidden" name="_csrf" value="' + csrfToken() + '">'; %>
+<% const options = (list) => list; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>"><%- token %><input type="hidden" name="action" value="create"><fieldset><legend>New deanery</legend>
+  <div class="field"><label>Name <input name="name" required></label></div></fieldset><button>Create</button></form>
+<% [['parish', 'Put a parish in a deanery', 'parishId', 'Parish', parishes], ['dean', 'Appoint a dean (verified priest)', 'userId', 'Priest', priests]].forEach(([action, legend, name, label, list]) => { %>
+  <form method="post" action="<%= base %>"><%- token %><input type="hidden" name="action" value="<%= action %>"><fieldset><legend><%= legend %></legend>
+    <div class="field"><label>Deanery <select name="deaneryId" required><% deaneries.forEach((d) => { %><option value="<%= d.id %>"><%= d.name %></option><% }) %></select></label></div>
+    <div class="field"><label><%= label %> <select name="<%= name %>" required><% list.forEach((x) => { %><option value="<%= x.id %>"><%= x.name %></option><% }) %></select></label></div>
+  </fieldset><button>Save</button></form>
+<% }) %>
+<div class="stats"><% deaneries.forEach((d) => { %><div class="card"><strong><%= d.name %></strong><br>Dean: <%= d.dean || 'none' %><br>
+  <span class="hint"><%= parishes.filter((p) => p.deanery_id === d.id).map((p) => p.name).join(', ') || 'No parishes' %></span></div><% }) %></div>
+<%- include('partials/panel-bottom') %>

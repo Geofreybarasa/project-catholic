@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { pool, withScope } from '../../config/db.js';
+import { deaneryRoutes } from './deanery.routes.js';
 
 export const workspaceRoutes = Router();
+workspaceRoutes.use(deaneryRoutes);
 
 async function workspaces(userId) {
   const { rows } = await pool.query(
@@ -24,8 +26,9 @@ function links(w) {
     const limited = w.role === 'assistant_priest' ? ['certificates', 'zaka'] : [];
     return all.filter(([, p]) => !limited.includes(p)).map(([label, p]) => [label, `${base}/${p}`]);
   }
+  if (w.type === 'deanery') return [['Announcements', `${base}/announcements`]];
   return [['Create the level below', `${base}/children`], ['Announcements', `${base}/announcements`],
-    ...(w.type === 'diocese' ? [['Priests and postings', `${base}/clergy`]] : [])];
+    ...(w.type === 'diocese' ? [['Priests and postings', `${base}/clergy`], ['Deaneries', `${base}/deaneries`]] : [])];
 }
 
 async function dashboard(req, res, mine, chosen) {

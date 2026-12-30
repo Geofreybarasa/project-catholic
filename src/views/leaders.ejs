@@ -1,0 +1,17 @@
+<%- include('partials/panel-top', { title: 'Jumuiya leaders', active: 'leaders' }) %>
+<% const base = '/institutions/' + parishId + '/leaders'; const token = '<input type="hidden" name="_csrf" value="' + csrfToken() + '">'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>"><%- token %><fieldset><legend>Appoint a leader</legend>
+  <div class="field"><label>Member with an account <select name="who" required><option value="">Choose</option><% candidates.forEach((c) => { %><option value="<%= c.user_id %>:<%= c.unit_id %>"><%= c.unit %>: <%= c.full_name %></option><% }) %></select></label></div>
+  <div class="field"><label>As <select name="role"><option value="jumuiya_chairperson">Chairperson</option><option value="jumuiya_secretary">Secretary</option></select></label></div>
+</fieldset><button>Appoint</button></form>
+<% leaders.forEach((l) => { %><form class="inline card" method="post" action="<%= base %>/<%= l.id %>/end"><%- token %><span><%= l.unit %>: <%= l.full_name %> (<%= l.role.replace('jumuiya_', '') %>)</span><button>End</button></form><% }) %>
+<form method="post" action="<%= base %>/catechist"><%- token %><fieldset><legend>Appoint an outstation catechist</legend>
+  <div class="field"><label>Member with an account <select name="personId" required><option value="">Choose</option><% catechists.forEach((c) => { %><option value="<%= c.id %>"><%= c.unit %>: <%= c.full_name %></option><% }) %></select></label></div>
+</fieldset><button>Appoint catechist</button></form>
+<h2>From Jumuiyas and outstations</h2>
+<% reports.forEach((r) => { %><div class="card"><strong><%= r.unit %></strong> · <%= r.date %> · <%= r.kind %><%= r.full_name ? ': ' + r.full_name : '' %><br><%= r.details %>
+  <% if (r.kind === 'meeting') { %><span class="hint"> · <%= r.present %> present</span><% } else if (r.status === 'new') { %>
+    <form class="inline" method="post" action="<%= base %>/report/<%= r.id %>"><%- token %><button name="status" value="done">Done</button><button name="status" value="rejected">Reject</button></form>
+  <% } else { %><span class="hint"> · <%= r.status %></span><% } %></div><% }) %>
+<%- include('partials/panel-bottom') %>

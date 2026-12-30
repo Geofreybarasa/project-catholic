@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My community | Mkatoliki</title><link rel="stylesheet" href="/css/main.css"></head>
+<body><header><h1>My community</h1></header><main>
+  <p><a href="/my">← Back</a></p>
+  <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+  <% if (!units.length) { %><p>You do not lead a Jumuiya or outstation.</p><% } %>
+  <% const token = '<input type="hidden" name="_csrf" value="' + csrfToken() + '">'; %>
+  <% units.forEach((u) => { %>
+    <h2><%= u.name %></h2>
+    <form method="post" action="/my/jumuiya/<%= u.id %>"><%- token %><input type="hidden" name="kind" value="meeting"><fieldset><legend>Meeting or class attendance</legend>
+      <div class="field"><label>Date <input type="date" name="date" required></label></div>
+      <div class="field"><label>Host and reading <input name="details" required maxlength="500"></label></div>
+      <div class="field"><% u.people.forEach((p) => { %><label><input type="checkbox" name="present" value="<%= p.id %>"> <%= p.full_name %> <span class="hint"><%= p.phone || '' %></span></label><% }) %></div>
+    </fieldset><button>Save attendance</button></form>
+    <form method="post" action="/my/jumuiya/<%= u.id %>"><%- token %><input type="hidden" name="kind" value="family"><fieldset><legend>New family for the parish to add</legend>
+      <div class="field"><label>Family name, members and phone <input name="details" required maxlength="500"></label></div></fieldset><button>Send to parish</button></form>
+    <form method="post" action="/my/jumuiya/<%= u.id %>"><%- token %><input type="hidden" name="kind" value="recommendation"><fieldset><legend>Recommendation</legend>
+      <div class="field"><label>Member <select name="personId" required><% u.people.forEach((p) => { %><option value="<%= p.id %>"><%= p.full_name %></option><% }) %></select></label></div>
+      <div class="field"><label>For what, and your advice <input name="details" required maxlength="500" placeholder="Godparent: recommended"></label></div></fieldset><button>Send recommendation</button></form>
+    <form method="post" action="/my/jumuiya/<%= u.id %>"><%- token %><input type="hidden" name="kind" value="notice"><fieldset><legend>Notice or Mass change for the parish to publish</legend>
+      <div class="field"><label>Notice <input name="details" required maxlength="500"></label></div></fieldset><button>Send notice</button></form>
+    <% u.reports.forEach((r) => { %><div class="card"><%= r.date %> · <%= r.kind %> · <%= r.details %><%= r.kind === 'meeting' ? ' · ' + r.present + ' present' : ' · ' + r.status %></div><% }) %>
+  <% }) %>
+</main></body></html>

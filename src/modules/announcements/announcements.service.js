@@ -29,7 +29,7 @@ export function listForStaff(parishId) {
 export async function createAnnouncement(parishId, actorId, data, file) {
   // Re-saving as WebP checks it really is an image and drops location data
   let image, key;
-    if (file) {
+  if (file) {
     // The file's real contents are checked, not its name
     try {
       const info = await sharp(file.buffer).metadata();
@@ -85,7 +85,7 @@ export function memberFeed(userId) {
        UNION ALL
        SELECT i.id, i.parent_id FROM institutions i JOIN chain c ON i.id = c.parent_id)
      SELECT ${FIELDS} ${JOINS}
-     WHERE a.institution_id IN (SELECT id FROM chain) AND a.status = 'published' AND a.publish_at <= now()
+     WHERE (a.institution_id IN (SELECT id FROM chain) OR a.institution_id IN (SELECT my_chain())) AND a.status = 'published' AND a.publish_at <= now()
      ORDER BY a.publish_at DESC LIMIT 20`, [userId])).rows);
 }
 
