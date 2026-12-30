@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= title %> | Mkatoliki</title>
+  <link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/panel.css"></head>
+<body class="panel theme-<%= site.theme %>">
+  <nav class="menu" aria-label="Menu"><strong class="brand">Mkatoliki</strong>
+    <a href="/my">Home</a><a href="/account/password">Password</a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
+  </nav>
+  <main><h1><%= title %></h1>

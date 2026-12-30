@@ -36,6 +36,7 @@ test('a secretary works only in their own parish', async () => {
 test('publishing passes to the parish priest once he has an account', async () => {
   assert.equal(await hasPermission(secretary, 'announcement.publish', parishA), true);
   await give(priest, 'parish_priest', parishA);
+  await owner.query('UPDATE users SET clergy_verified_at = now() WHERE id = $1', [priest]);
   assert.equal(await hasPermission(secretary, 'announcement.publish', parishA), false);
   assert.equal(await hasPermission(priest, 'announcement.publish', parishA), true);
 });

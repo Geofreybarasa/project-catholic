@@ -1,48 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My institution | Mkatoliki</title>
-  <link rel="stylesheet" href="/css/main.css">
-</head>
-<body>
-  <header><h1>My institution</h1></header>
-    <main>
-    <% if (record) { %>
-  <div class="card">
-    <h2><%= record.full_name %></h2>
-    <p>Parish: <%= record.parish %><br>
-    Church: <%= record.outstation || 'Main church' %><br>
-    Groups: <%= record.groups || 'none yet' %></p>
-  </div>
-<% } else if (!roles.length) { %>
-  <p>Your account is not linked to a parish yet.</p>
-<% } %>
-    <% roles.forEach((item) => { %>
-      <h2><%= item.name %></h2>
-      <p>Your role: <%= item.role.replaceAll('_', ' ') %></p>
-      <% if (['diocesan_secretary','provincial_secretary','national_secretary'].includes(item.role)) { %>
-  <p><a href="/institutions/<%= item.id %>/announcements">Announcements</a></p>
-<% } %>
-<p><a href="/account/password">Change password</a></p>
-      <% if (item.role === 'platform_admin') { %>
-        <p><a href="/institutions/<%= item.id %>/invite-national">Invite national secretary</a></p>
-      <% } else if (item.can_create) { %>
-        <p><a href="/institutions/<%= item.id %>/children">Create the level below</a></p>
-      <% } %>
-      <% if (item.type === 'parish' && item.role === 'parish_secretary') { %>
-        <p><a href="/institutions/<%= item.id %>/units">Outstations and groups</a></p>
-        <p><a href="/institutions/<%= item.id %>/people">Members</a></p>
-      <% } %>
-      <% if (item.role === 'diocesan_secretary') { %>
-        <p><a href="/institutions/<%= item.id %>/clergy">Priests and deacons</a></p>
-        <% } %>
-    <% }) %>
-    <form method="post" action="/logout">
-      <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
-      <button type="submit">Sign out</button>
-    </form>
-  </main>
-</body>
-</html>
+<%- include('partials/shell-top', { title: 'My institution' }) %>
+<% if (!roles.length) { %><p class="card">Your account is not linked to a parish or institution yet.</p><% } %>
+<div class="stats"><% roles.forEach((item) => { %>
+  <div class="card"><h2><%= item.name %></h2><p class="hint"><%= item.role.replaceAll('_', ' ') %></p>
+    <% if (item.role === 'platform_admin') { %><a class="button" href="/institutions/<%= item.id %>/invite-national">Invite national secretary</a><% } %>
+    <% if (item.role === 'diocesan_clergy') { %><p>Waiting for a parish posting.</p><% } %></div>
+<% }) %></div>
+<%- include('partials/panel-bottom') %>

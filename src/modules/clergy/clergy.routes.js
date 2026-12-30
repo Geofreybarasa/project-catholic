@@ -33,7 +33,7 @@ async function show(req, res, status = 200, message = '') {
   const diocese = await pool.query("SELECT 1 FROM institutions WHERE id = $1 AND type = 'diocese'", [id]);
   if (!diocese.rowCount) return res.status(404).send('Priests are registered by a diocese.');
   const clergy = (await pool.query(
-    `SELECT u.id, u.clergy_title, u.full_name, u.status FROM users u
+    `SELECT u.id, u.clergy_title, u.full_name, u.status, u.clergy_verified_at FROM users u
      JOIN role_assignments a ON a.user_id = u.id AND a.institution_id = $1 AND a.ends_at IS NULL
      JOIN roles r ON r.id = a.role_id AND r.name = 'diocesan_clergy' ORDER BY u.full_name`, [id])).rows;
   const postings = (await pool.query(
@@ -125,4 +125,18 @@ clergyRoutes.post(`${path}/:assignmentId/end`, can, async (req, res) => {
     if (done.rowCount) await audit(db, req, 'clergy.end', req.params.assignmentId);
   });
   return show(req, res, 200, 'Posting ended.');
+});
+
+// The diocese confirms a priest before he can publish or sign, and can withdraw it
+clergyRoutes.post(`${path}/:userId/verify`, can, async (req, res) => {
+  const userId = num(req.params.userId);
+  await tx(async (db) => {
+    const done = await db.query(
+      `UPDATE users u SET clergy_verified_at = CASE WHEN $3::boolean THEN now() END WHERE u.id = $1 AND EXISTS (
+         SELECT 1 FROM role_assignments a JOIN roles r ON r.id = a.role_id
+         WHERE a.user_id = u.id AND a.institution_id = $2 AND r.name = 'diocesan_clergy' AND a.ends_at IS NULL)`,
+      [userId, num(req.params.institutionId), req.body?.verified === 'yes']);
+    if (done.rowCount) await audit(db, req, `clergy.verify.${req.body?.verified === 'yes'}`, userId);
+  });
+  return show(req, res, 200, 'Saved.');
 });

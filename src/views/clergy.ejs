@@ -14,7 +14,8 @@
   <label class="check"><input type="checkbox" name="transfer" checked> Transfer (end his other parish postings)</label>
 </fieldset><button>Save posting</button></form>
 <% clergy.forEach((c) => { %>
-  <div class="card"><strong><%= c.clergy_title %> <%= c.full_name %></strong> <span class="hint"><%= c.status %></span>
+  <div class="card"><strong><%= c.clergy_title %> <%= c.full_name %></strong> <span class="hint"><%= c.status %> · <%= c.clergy_verified_at ? 'verified' : 'not verified' %></span>
+    <form class="inline" method="post" action="<%= base %>/<%= c.id %>/verify"><%- token %><button name="verified" value="<%= c.clergy_verified_at ? 'no' : 'yes' %>"><%= c.clergy_verified_at ? 'Withdraw verification' : 'Verify and activate' %></button></form>
     <% postings.filter((p) => p.user_id === c.id).forEach((p) => { %>
       <form class="inline" method="post" action="<%= base %>/<%= p.id %>/end"><%- token %><span><%= words(p.role) %>, <%= p.parish %>, since <%= p.since %></span><button>End posting</button></form>
     <% }) %></div>

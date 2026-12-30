@@ -18,9 +18,11 @@
     <p class="hint"><%= words(chosen.role) %></p>
     <% const total = (key) => rows.reduce((sum, r) => sum + Number(r[key]), 0); %>
     <div class="stats">
-      <% [['Parishes', total('parishes')], ['Baptized Catholics', total('catholics')], ['Catechumens', total('catechumens')], ['Dormant', total('dormant')], ['Sacraments this year', total('sacraments')], ['Giving this year (KES)', total('giving').toLocaleString('en-KE')]].forEach(([label, value]) => { %>
+      <% [['Parishes', total('parishes')], ['Baptized Catholics', total('catholics')], ['Catechumens', total('catechumens')], ['Dormant', total('dormant')], ['Sacraments this year', total('sacraments')], [chosen.type === 'parish' ? 'Giving this year (KES)' : 'Special collections (KES)', total('giving').toLocaleString('en-KE')]].forEach(([label, value]) => { %>
         <div class="card stat"><span><%= label %></span><strong><%= value %></strong></div><% }) %>
     </div>
+    <h2>Quick actions</h2>
+    <div class="stats"><% links.forEach(([label, href]) => { %><a class="button" href="<%= href %>"><%= label %></a><% }) %></div>
     <% if (chosen.type !== 'parish') { %>
       <div class="table-wrap"><table>
         <thead><tr><th>Name</th><th>Parishes</th><th>Catholics</th><th>Catechumens</th><th>Sacraments</th></tr></thead>

@@ -8,7 +8,7 @@ const path = '/institutions/:institutionId/zaka';
 const can = requirePermission('finance.manage');
 const schema = z.object({
   payer: z.string().regex(/^(person|household):\d+$/, 'Choose who paid.'),
-  type: z.enum(['zaka_tithe', 'jumuiya_collection', 'harambee', 'thanksgiving', 'building_project', 'diocesan_levy', 'other']),
+  type: z.enum(['zaka_tithe','caritas_lenten', 'mission_sunday', 'peters_pence', 'seminarians', 'holy_childhood', 'jumuiya_collection', 'harambee', 'thanksgiving', 'building_project', 'diocesan_levy', 'other']),
   amount: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/, 'Enter the amount in figures.').refine((v) => Number(v) > 0, 'Enter an amount above zero.'),
   method: z.enum(['cash', 'mpesa', 'bank_transfer']),
   reference: z.string().trim().toUpperCase().max(40).default('').transform((v) => v || null),
