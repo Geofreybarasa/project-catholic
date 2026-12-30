@@ -1,6 +1,7 @@
 <%- include('partials/panel-top', { title: 'Marriage banns', active: 'banns' }) %>
 <% const base = '/institutions/' + parishId + '/banns'; %>
 <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<p><a class="button" href="/institutions/<%= parishId %>/banns-poster">Banns poster</a></p>
 <form method="post" action="<%= base %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><fieldset><legend>New banns</legend>
   <% [['groom', 'Groom'], ['groomDetails', 'Groom: parents, home parish, Jumuiya'], ['bride', 'Bride'], ['brideDetails', 'Bride: parents, home parish, Jumuiya']].forEach(([n, l]) => { %>
     <div class="field"><label><%= l %> <input name="<%= n %>" required></label></div><% }) %>
