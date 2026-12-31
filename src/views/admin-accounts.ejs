@@ -1,0 +1,13 @@
+<%- include('partials/shell-top', { title: 'Official accounts' }) %>
+<% const base = '/institutions/' + nationalId + '/accounts'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form class="inline" method="get" action="<%= base %>"><input name="q" value="<%= q %>" aria-label="Email or phone" placeholder="Email or phone"><button>Search</button></form>
+<% users.forEach((u) => { %>
+  <div class="card"><strong><%= u.email %></strong> · <%= u.status %><%= u.status === 'invited' ? (u.live_invite ? ' (invite still valid)' : ' (invite expired)') : '' %><br>
+    <span class="hint"><%= u.roles || 'No current role' %></span>
+    <form class="inline" method="post" action="<%= base %>/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+      <button name="action" value="link"><%= u.status === 'invited' ? 'Resend invite' : 'Reset access' %></button>
+      <% if (u.status === 'suspended') { %><button name="action" value="restore">Restore</button><% } else { %><button name="action" value="suspend">Suspend</button><% } %>
+    </form></div>
+<% }) %>
+<%- include('partials/panel-bottom') %>

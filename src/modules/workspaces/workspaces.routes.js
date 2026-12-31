@@ -4,10 +4,12 @@ import { deaneryRoutes } from './deanery.routes.js';
 import { hierarchyRoutes } from './hierarchy.routes.js';
 
 import { pendingWork, priestsByParish } from './pending.js';
+import { adminRoutes } from './admin.routes.js';
 
 export const workspaceRoutes = Router();
 workspaceRoutes.use(deaneryRoutes);
 workspaceRoutes.use(hierarchyRoutes);
+workspaceRoutes.use(adminRoutes);
 
 async function workspaces(userId) {
   const { rows } = await pool.query(
@@ -22,7 +24,7 @@ async function workspaces(userId) {
 // The links each role may use
 function links(w) {
   const base = `/institutions/${w.id}`;
-  if (w.role === 'platform_admin') return [['Invite national secretary', `${base}/invite-national`]];
+  if (w.role === 'platform_admin') return [['Invite national secretary', `${base}/invite-national`], ['Official accounts', `${base}/accounts`], ['Audit log', `${base}/audit`]];
   if (w.type === 'parish') {
     const all = [['Members', 'people'], ['Intentions and sick calls', 'care'], ['Certificates', 'certificates'],
       ['Catechism', 'catechism'], ['Marriage banns', 'banns'], ['Announcements', 'announcements'],
