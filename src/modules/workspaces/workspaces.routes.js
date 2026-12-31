@@ -3,6 +3,8 @@ import { pool, withScope } from '../../config/db.js';
 import { deaneryRoutes } from './deanery.routes.js';
 import { hierarchyRoutes } from './hierarchy.routes.js';
 
+import { pendingWork, priestsByParish } from './pending.js';
+
 export const workspaceRoutes = Router();
 workspaceRoutes.use(deaneryRoutes);
 workspaceRoutes.use(hierarchyRoutes);
@@ -29,21 +31,35 @@ function links(w) {
     return all.filter(([, p]) => !limited.includes(p)).map(([label, p]) => [label, `${base}/${p}`]);
   }
   if (w.type === 'deanery') return [['Announcements', `${base}/announcements`]];
-  return [['Create the level below', `${base}/children`], ['Announcements', `${base}/announcements`],
+  const child = { national: 'province', province: 'diocese', diocese: 'parish' }[w.type];
+  return [[`Create ${child}`, `${base}/children`], ['Announcements', `${base}/announcements`],
     ...(w.type === 'diocese' ? [['Priests and postings', `${base}/clergy`], ['Deaneries', `${base}/deaneries`]] : [])];
 }
 
 async function dashboard(req, res, mine, chosen) {
   const rows = await withScope({ userId: req.session.userId }, async (db) =>
     (await db.query('SELECT * FROM institution_rollup($1)', [chosen.id])).rows);
-  res.render('workspace', { mine, chosen, links: links(chosen), rows });
+  res.render('workspace', {
+    mine, chosen, links: links(chosen), rows,
+    pending: chosen.role === 'platform_admin' || chosen.type === 'deanery' ? [] : await pendingWork(req.session.userId, chosen),
+    priests: chosen.type === 'diocese' ? await priestsByParish(chosen.id) : null,
+  });
 }
 
 workspaceRoutes.get('/my', async (req, res, next) => {
   if (!req.session.userId) return next();
   const mine = await workspaces(req.session.userId);
   // Members and single-parish secretaries keep their usual home page
-  if (!mine.length || (mine.length === 1 && mine[0].role === 'parish_secretary')) return next();
+  if (!mine.length) {
+    // Extra details for the member home page
+    res.locals.today = (await pool.query(
+      "SELECT title FROM calendar_events WHERE parish_id IS NULL AND on_date = (now() AT TIME ZONE 'Africa/Nairobi')::date")).rows;
+    return next();
+  }
+  if (mine.length === 1 && mine[0].role === 'parish_secretary') {
+    res.locals.pending = await pendingWork(req.session.userId, mine[0]);
+    return next();
+  }
   return dashboard(req, res, mine, mine[0]);
 });
 

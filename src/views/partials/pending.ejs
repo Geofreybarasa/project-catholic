@@ -1,0 +1,5 @@
+<% const waiting = (locals.pending || []).filter(([, n]) => n > 0); %>
+<section class="card" style="border-left:4px solid #c98a00"><h2>Action required</h2>
+  <% if (!waiting.length) { %><p class="hint">Nothing is waiting for you.</p><% } %>
+  <% waiting.forEach(([label, n, href]) => { %><p><a href="<%= href %>"><strong><%= n %></strong> · <%= label %></a></p><% }) %>
+</section>

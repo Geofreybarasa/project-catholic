@@ -6,6 +6,7 @@
   </form>
   <a class="button" href="/institutions/<%= parishId %>/people/new">+ Add member</a>
 </div>
+<%- include('partials/pending') %>
 <div class="stats">
   <% [['Members', counts.members], ['Households', counts.households], ['Jumuiyas', counts.jumuiyas], ['Invites pending', counts.invites]].forEach(([label, value]) => { %>
     <div class="card stat"><span><%= label %></span><strong><%= value %></strong></div>

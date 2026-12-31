@@ -6,16 +6,19 @@
   <% const words = (v) => v.replaceAll('_', ' '); %>
   <nav class="menu" aria-label="Workspace menu">
     <strong class="brand">Mkatoliki</strong>
+    <a href="/institutions/<%= chosen.id %>" aria-current="page">Home</a>
+    <% if (mine.length > 1) { %><a href="#switch">Switch workspace</a><% } %>
     <% links.forEach(([label, href]) => { %><a href="<%= href %>"><%= label %></a><% }) %>
     <a href="/account/password">Password</a>
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken() %>"><button type="submit">Sign out</button></form>
   </nav>
   <main>
     <% if (mine.length > 1) { %>
-      <div class="toolbar"><% mine.forEach((w) => { %><a class="button" href="/institutions/<%= w.id %>" <%- w.id === chosen.id && w.role === chosen.role ? 'aria-current="page"' : '' %>><%= w.name %></a><% }) %></div>
+      <div class="toolbar" id="switch"><% mine.forEach((w) => { %><a class="button" href="/institutions/<%= w.id %>" <%- w.id === chosen.id && w.role === chosen.role ? 'aria-current="page"' : '' %>><%= w.name %></a><% }) %></div>
     <% } %>
     <h1><%= chosen.name %></h1>
     <p class="hint"><%= words(chosen.role) %></p>
+    <% if (pending.length) { %><%- include('partials/pending', { pending }) %><% } %>
     <% const total = (key) => rows.reduce((sum, r) => sum + Number(r[key]), 0); %>
     <div class="stats">
       <% [['Parishes', total('parishes')], ['Baptized Catholics', total('catholics')], ['Catechumens', total('catechumens')], ['Dormant', total('dormant')], ['Sacraments this year', total('sacraments')], [chosen.type === 'parish' ? 'Giving this year (KES)' : 'Special collections (KES)', total('giving').toLocaleString('en-KE')]].forEach(([label, value]) => { %>
@@ -25,8 +28,8 @@
     <div class="stats"><% links.forEach(([label, href]) => { %><a class="button" href="<%= href %>"><%= label %></a><% }) %></div>
     <% if (chosen.type !== 'parish') { %>
       <div class="table-wrap"><table>
-        <thead><tr><th>Name</th><th>Parishes</th><th>Catholics</th><th>Catechumens</th><th>Sacraments</th></tr></thead>
-        <tbody><% rows.forEach((r) => { %><tr><th><%= r.name %></th><td data-label="Parishes"><%= r.parishes %></td><td data-label="Catholics"><%= r.catholics %></td><td data-label="Catechumens"><%= r.catechumens %></td><td data-label="Sacraments"><%= r.sacraments %></td></tr><% }) %></tbody>
+        <thead><tr><th>Name</th><% if (priests) { %><th>Parish priest</th><% } %><th>Parishes</th><th>Catholics</th><th>Catechumens</th><th>Sacraments</th></tr></thead>
+        <tbody><% rows.forEach((r) => { %><tr><th><%= r.name %></th><% if (priests) { %><td data-label="Parish priest"><%= priests[r.name] || 'No priest posted' %></td><% } %><td data-label="Parishes"><%= r.parishes %></td><td data-label="Catholics"><%= r.catholics %></td><td data-label="Catechumens"><%= r.catechumens %></td><td data-label="Sacraments"><%= r.sacraments %></td></tr><% }) %></tbody>
       </table></div>
     <% } %>
     <% const adds = ['national', 'province', 'diocese'].includes(chosen.type) && chosen.role !== 'platform_admin'; %>
