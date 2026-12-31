@@ -29,6 +29,10 @@
         <tbody><% rows.forEach((r) => { %><tr><th><%= r.name %></th><td data-label="Parishes"><%= r.parishes %></td><td data-label="Catholics"><%= r.catholics %></td><td data-label="Catechumens"><%= r.catechumens %></td><td data-label="Sacraments"><%= r.sacraments %></td></tr><% }) %></tbody>
       </table></div>
     <% } %>
+    <% const adds = ['national', 'province', 'diocese'].includes(chosen.type) && chosen.role !== 'platform_admin'; %>
+    <%- include('partials/tree', { rootId: chosen.id,
+      addHref: adds ? '/institutions/' + chosen.id + '/children' : (chosen.type === 'parish' && chosen.role !== 'assistant_priest' ? '/institutions/' + chosen.id + '/units' : ''),
+      addLabel: chosen.type === 'parish' ? '+ Add outstation or group' : '+ Add the level below' }) %>
   </main>
 </body>
 </html>

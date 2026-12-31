@@ -1,0 +1,9 @@
+<link rel="stylesheet" href="/css/tree.css">
+<section class="card tree" id="tree" data-root="<%= rootId %>">
+  <h2>Structure</h2>
+  <input id="tree-search" type="search" aria-label="Search the structure" placeholder="Find a diocese, parish, outstation or Jumuiya">
+  <ul id="tree-results" aria-live="polite"></ul>
+  <% if (addHref) { %><p><a class="button" href="<%= addHref %>"><%= addLabel %></a></p><% } %>
+  <ul></ul>
+</section>
+<script src="/js/tree.js"></script>

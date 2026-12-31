@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { pool, withScope } from '../../config/db.js';
 import { deaneryRoutes } from './deanery.routes.js';
+import { hierarchyRoutes } from './hierarchy.routes.js';
 
 export const workspaceRoutes = Router();
 workspaceRoutes.use(deaneryRoutes);
+workspaceRoutes.use(hierarchyRoutes);
 
 async function workspaces(userId) {
   const { rows } = await pool.query(
