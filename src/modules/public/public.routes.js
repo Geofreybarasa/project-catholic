@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool, withScope } from '../../config/db.js';
 import { hasPermission, requirePermission } from '../../middleware/permissions.js';
 import { weekFor, weeklyPattern } from '../schedule/schedule.service.js';
+import { todayLiturgy } from '../workspaces/liturgy.routes.js';
 
 export const publicRoutes = Router();
 
@@ -48,7 +49,7 @@ publicRoutes.get('/churches/:id', async (req, res) => {
          AND a.status = 'published' AND a.publish_at <= now() ORDER BY a.publish_at DESC LIMIT 10`,
       [id, church.deanery_id])).rows,
   }));
-  res.render('church', { church, ...data, week: await weekFor(id), pattern: await weeklyPattern(id) });
+  res.render('church', { church, ...data, liturgy: await todayLiturgy(), week: await weekFor(id), pattern: await weeklyPattern(id) });
 });
 
 publicRoutes.get('/check-certificate', (req, res) => {

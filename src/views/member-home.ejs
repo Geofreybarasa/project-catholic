@@ -31,7 +31,7 @@
 
       <% if (view === 'home') { %>
         <% if (site.welcome) { %><p><%= site.welcome %></p><% } %>
-        <% (locals.today || []).forEach((t) => { %><section class="glass"><span class="badge">Today</span> <strong><%= t.title %></strong></section><% }) %>
+        <%- include('partials/liturgy') %>
         <p class="quick"><a href="/my?view=times">Mass times</a><a href="/my/care">Intentions and sick calls</a><a href="/my/banns">Marriage banns</a><a href="/my/jumuiya">My community</a><a href="/account/password">Password</a></p>
       <% } %>
       <% if (view === 'home') { %>

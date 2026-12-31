@@ -5,6 +5,7 @@
 <body><header><h1><%= church.name %></h1></header><main>
   <p><a href="/churches">← All churches</a></p>
   <p class="hint"><%= [church.town, church.county, church.contact].filter(Boolean).join(' · ') %></p>
+  <%- include('partials/liturgy') %>
   <% today.forEach((t) => { %><p class="notice">Today: <strong><%= t.title %></strong></p><% }) %>
   <h2>Next 7 days</h2><%- include('partials/week') %>
   <h2>Regular times</h2>

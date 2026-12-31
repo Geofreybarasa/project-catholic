@@ -1,0 +1,6 @@
+<% if (locals.liturgy) { const SHADE = { white: '#ffffff', red: '#a51d24', green: '#2e6b30', purple: '#5b2a86', rose: '#a8446a', black: '#17202a' }; %>
+  <section style="border:2px solid <%= liturgy.colour === 'white' ? '#8a8f96' : SHADE[liturgy.colour] %>;border-radius:12px;padding:10px 14px;margin-bottom:12px;background:#fff;color:#17202a">
+    <span style="display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #8a8f96;background:<%= SHADE[liturgy.colour] %>;vertical-align:middle"></span>
+    <strong>Today: <%= liturgy.title %></strong><br><span style="font-size:14px"><%= liturgy.colour %>: <%= liturgy.meaning %></span>
+  </section>
+<% } %>

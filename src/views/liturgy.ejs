@@ -1,0 +1,12 @@
+<%- include('partials/shell-top', { title: 'Liturgical calendar' }) %>
+<% const base = '/institutions/' + nationalId + '/liturgy'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form method="post" action="<%= base %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <label for="lines">One day per line: date, name, colour <span class="hint">(white, red, green, purple, rose or black). Saving a date again replaces it.</span></label>
+  <textarea id="lines" name="lines" rows="8" placeholder="2027-06-03, Saint Charles Lwanga and Companions, red" required></textarea>
+  <button type="submit">Save days</button></form>
+<% rows.forEach((r) => { %>
+  <form class="inline card" method="post" action="<%= base %>/<%= r.key %>/remove"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <span><strong><%= r.date %></strong> · <%= r.title %> · <%= r.colour %></span><button>Remove</button></form>
+<% }) %>
+<%- include('partials/panel-bottom') %>

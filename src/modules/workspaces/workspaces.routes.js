@@ -5,11 +5,13 @@ import { hierarchyRoutes } from './hierarchy.routes.js';
 
 import { pendingWork, priestsByParish } from './pending.js';
 import { adminRoutes } from './admin.routes.js';
+import { liturgyRoutes, todayLiturgy } from './liturgy.routes.js';
 
 export const workspaceRoutes = Router();
 workspaceRoutes.use(deaneryRoutes);
 workspaceRoutes.use(hierarchyRoutes);
 workspaceRoutes.use(adminRoutes);
+workspaceRoutes.use(liturgyRoutes);
 
 async function workspaces(userId) {
   const { rows } = await pool.query(
@@ -24,7 +26,7 @@ async function workspaces(userId) {
 // The links each role may use
 function links(w) {
   const base = `/institutions/${w.id}`;
-  if (w.role === 'platform_admin') return [['Invite national secretary', `${base}/invite-national`], ['Official accounts', `${base}/accounts`], ['Audit log', `${base}/audit`]];
+  if (w.role === 'platform_admin') return [['Invite national secretary', `${base}/invite-national`], ['Official accounts', `${base}/accounts`], ['Audit log', `${base}/audit`], ['Liturgical calendar', `${base}/liturgy`]];
   if (w.type === 'parish') {
     const all = [['Members', 'people'], ['Intentions and sick calls', 'care'], ['Certificates', 'certificates'],
       ['Catechism', 'catechism'], ['Marriage banns', 'banns'], ['Announcements', 'announcements'],
@@ -34,7 +36,8 @@ function links(w) {
   }
   if (w.type === 'deanery') return [['Announcements', `${base}/announcements`]];
   const child = { national: 'province', province: 'diocese', diocese: 'parish' }[w.type];
-  return [[`Create ${child}`, `${base}/children`], ['Announcements', `${base}/announcements`],
+  const calendar = w.role === 'national_secretary' ? [['Liturgical calendar', `${base}/liturgy`]] : [];
+  return [...calendar, [`Create ${child}`, `${base}/children`], ['Announcements', `${base}/announcements`],
     ...(w.type === 'diocese' ? [['Priests and postings', `${base}/clergy`], ['Deaneries', `${base}/deaneries`]] : [])];
 }
 
@@ -50,12 +53,11 @@ async function dashboard(req, res, mine, chosen) {
 
 workspaceRoutes.get('/my', async (req, res, next) => {
   if (!req.session.userId) return next();
+  res.locals.liturgy = await todayLiturgy();
   const mine = await workspaces(req.session.userId);
   // Members and single-parish secretaries keep their usual home page
   if (!mine.length) {
     // Extra details for the member home page
-    res.locals.today = (await pool.query(
-      "SELECT title FROM calendar_events WHERE parish_id IS NULL AND on_date = (now() AT TIME ZONE 'Africa/Nairobi')::date")).rows;
     return next();
   }
   if (mine.length === 1 && mine[0].role === 'parish_secretary') {
