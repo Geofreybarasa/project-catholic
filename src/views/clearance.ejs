@@ -1,0 +1,12 @@
+<%- include('partials/panel-top', { title: 'Clearance: ' + person.full_name, active: 'members' }) %>
+<% const words = (v) => String(v).replaceAll('_', ' '); %>
+<p><a href="/institutions/<%= parishId %>/people/<%= personId %>">← Back to profile</a></p>
+<div class="card"><h2>Standing</h2><p><%= words(person.status) %> · <%= words(person.standing) %> · <%= words(person.religious_status) %></p>
+  <p>Groups: <%= groups.map((g) => g.name + ' (' + g.role + ')').join(', ') || 'none' %></p></div>
+<div class="card"><h2>Sacraments</h2><% sacraments.forEach((s) => { %><p><%= words(s.type) %> · <%= s.date || 'date unknown' %> · <%= s.parish_name %></p><% }) %><% if (!sacraments.length) { %><p>None recorded.</p><% } %></div>
+<div class="card"><h2>Jumuiya advice</h2><% advice.forEach((a) => { %><p><%= a.date %>: <%= a.details %></p><% }) %><% if (!advice.length) { %><p>None received.</p><% } %></div>
+<% if (giving) { %><div class="card"><h2>Zaka and contributions</h2><% giving.forEach((g) => { %><p><%= g.year %>: KES <%= Number(g.total).toLocaleString('en-KE') %></p><% }) %><% if (!giving.length) { %><p>None recorded.</p><% } %>
+  <p class="hint">Never a condition for a sacrament or service. The priest decides.</p></div><% } %>
+<% if (person.household_id) { %><form class="card" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+  <label>Type of household “<%= person.household %>” <select name="type"><% types.forEach((t) => { %><option value="<%= t %>" <%- t === person.household_type ? 'selected' : '' %>><%= words(t) %></option><% }) %></select></label><button>Save</button></form><% } %>
+<%- include('partials/panel-bottom') %>

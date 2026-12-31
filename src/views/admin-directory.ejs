@@ -1,0 +1,8 @@
+<%- include('partials/shell-top', { title: 'Institutions' }) %>
+<% const base = '/institutions/' + nationalId + '/directory'; %>
+<% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+<form class="inline" method="get" action="<%= base %>"><input name="q" value="<%= q %>" aria-label="Name" placeholder="Search by name"><button>Search</button></form>
+<% rows.forEach((r) => { %><div class="card"><strong><%= r.name %></strong> · <%= r.type %> · <%= r.status || 'no workspace' %>
+  <% if (r.status && r.id !== String(nationalId)) { %><form class="inline" method="post" action="<%= base %>/<%= r.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+    <button name="status" value="<%= r.status === 'suspended' ? 'active' : 'suspended' %>"><%= r.status === 'suspended' ? 'Activate' : 'Suspend' %></button></form><% } %></div><% }) %>
+<%- include('partials/panel-bottom') %>

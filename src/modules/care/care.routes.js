@@ -67,7 +67,7 @@ async function staffPage(req, res, status = 200, message = '') {
   const parishId = Number(req.params.institutionId);
   const data = await scoped(req, async (db) => ({
     intentions: (await db.query(
-      `SELECT id, requester, type, intention, payment, status, to_char(mass_date, 'Dy DD Mon') AS date, to_char(mass_time, 'HH24:MI') AS time
+      `SELECT id, requester, type, intention, payment, mpesa_code, status, to_char(mass_date, 'Dy DD Mon') AS date, to_char(mass_time, 'HH24:MI') AS time
        FROM mass_intentions WHERE parish_id = $1 AND status IN ('pending','approved') ORDER BY mass_date, mass_time`, [parishId])).rows,
     calls: (await db.query(
       `SELECT * FROM care_requests WHERE parish_id = $1 AND status IN ('open','assigned') ORDER BY urgent DESC, created_at`, [parishId])).rows,
@@ -77,9 +77,11 @@ async function staffPage(req, res, status = 200, message = '') {
 careRoutes.get(staff, can, (req, res) => staffPage(req, res));
 careRoutes.post(`${staff}/intention/:id`, can, async (req, res) => {
   const { status, payment } = req.body ?? {};
+  const code = String(req.body?.code ?? '').trim().toUpperCase().slice(0, 20) || null;
+  if (payment === 'paid_mpesa' && !code) return staffPage(req, res, 400, 'Enter the M-Pesa code.');
   try {
-    await scoped(req, (db) => db.query('UPDATE mass_intentions SET status = $3, payment = $4 WHERE id = $1 AND parish_id = $2',
-      [Number(req.params.id) || 0, Number(req.params.institutionId), status, payment]));
+    await scoped(req, (db) => db.query('UPDATE mass_intentions SET status = $3, payment = $4, mpesa_code = $5 WHERE id = $1 AND parish_id = $2',
+      [Number(req.params.id) || 0, Number(req.params.institutionId), status, payment, code]));
   } catch (error) {
     if (error.code !== '23514') throw error;
     return staffPage(req, res, 400, 'Check the choices.');

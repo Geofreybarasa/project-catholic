@@ -56,8 +56,11 @@ formationRoutes.post(`${root}/catechism/:cohortId/register`, can, (req, res) => 
   await db.query('INSERT INTO cohort_sessions (parish_id, cohort_id, held_on) SELECT $1, id, $3 FROM cohorts WHERE id = $2 AND parish_id = $1', [pid(req), cohort, date]);
   const present = [req.body?.present ?? []].flat().map(Number).filter(Boolean);
   await db.query('UPDATE enrollments SET attended = attended + 1 WHERE cohort_id = $1 AND id = ANY($2)', [cohort, present]);
+  for (const id of [req.body?.deferred ?? []].flat().map(Number).filter(Boolean)) {
+    await db.query("UPDATE enrollments SET status = 'deferred' WHERE cohort_id = $1 AND id = $2 AND status <> 'graduated'", [cohort, id]);
+  }
   for (const id of [req.body?.ready ?? []].flat().map(Number).filter(Boolean)) {
-    await db.query("UPDATE enrollments SET status = 'ready' WHERE cohort_id = $1 AND id = $2 AND status = 'enrolled'", [cohort, id]);
+    await db.query("UPDATE enrollments SET status = 'ready' WHERE cohort_id = $1 AND id = $2 AND status IN ('enrolled','deferred')", [cohort, id]);
   }
 }));
 formationRoutes.post(`${root}/catechism/:cohortId/graduate`, can, (req, res) => change(req, res, catechism, async (db) => {

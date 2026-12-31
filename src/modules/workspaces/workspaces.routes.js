@@ -26,7 +26,7 @@ async function workspaces(userId) {
 // The links each role may use
 function links(w) {
   const base = `/institutions/${w.id}`;
-  if (w.role === 'platform_admin') return [['Invite national secretary', `${base}/invite-national`], ['Official accounts', `${base}/accounts`], ['Audit log', `${base}/audit`], ['Liturgical calendar', `${base}/liturgy`]];
+  if (w.role === 'platform_admin') return [['Invite national secretary', `${base}/invite-national`], ['Official accounts', `${base}/accounts`], ['Audit log', `${base}/audit`], ['Institutions', `${base}/directory`], ['Liturgical calendar', `${base}/liturgy`]];
   if (w.type === 'parish') {
     const all = [['Members', 'people'], ['Intentions and sick calls', 'care'], ['Certificates', 'certificates'],
       ['Catechism', 'catechism'], ['Marriage banns', 'banns'], ['Announcements', 'announcements'],
@@ -44,6 +44,7 @@ function links(w) {
 async function dashboard(req, res, mine, chosen) {
   const rows = await withScope({ userId: req.session.userId }, async (db) =>
     (await db.query('SELECT * FROM institution_rollup($1)', [chosen.id])).rows);
+  if (chosen.role === 'assistant_priest') rows.forEach((r) => { r.giving = null; });
   res.render('workspace', {
     mine, chosen, links: links(chosen), rows,
     pending: chosen.role === 'platform_admin' || chosen.type === 'deanery' ? [] : await pendingWork(req.session.userId, chosen),

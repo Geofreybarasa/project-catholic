@@ -42,7 +42,7 @@ certificateRoutes.post(path, can, async (req, res) => {
     const records = (await db.query(
       `SELECT type, parish_name AS parish, to_char(administered_on, 'DD Mon YYYY') AS date,
               register_number AS register, sponsors FROM sacrament_records
-       WHERE person_id = $1 AND type IN ('baptism','confirmation','matrimony') ORDER BY administered_on`, [personId])).rows;
+       WHERE person_id = $1 AND type IN ('baptism','confirmation','matrimony','holy_orders') ORDER BY administered_on`, [personId])).rows;
     const has = (t) => records.some((r) => r.type === t);
     if (type !== 'transfer' && !has('baptism')) return 'Record the baptism first.';
     if (type === 'godparent' && !has('confirmation')) return 'Record the confirmation first.';

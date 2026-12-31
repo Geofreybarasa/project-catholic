@@ -14,7 +14,8 @@
     <form method="post" action="<%= base %>/<%= c.id %>/register"><%- token %>
       <% mine.forEach((p) => { %><p><strong><%= p.full_name %></strong> · <%= p.attended %>/<%= c.sessions %> · <%= p.status %>
         <% if (p.status !== 'graduated') { %><label class="check"><input type="checkbox" name="present" value="<%= p.id %>"> Present</label>
-        <label class="check"><input type="checkbox" name="ready" value="<%= p.id %>"> Ready for sacrament</label><% } %></p><% }) %>
+        <label class="check"><input type="checkbox" name="ready" value="<%= p.id %>"> Ready for sacrament</label>
+        <label class="check"><input type="checkbox" name="deferred" value="<%= p.id %>"> Defer</label><% } %></p><% }) %>
       <label>Class date <input type="date" name="date" required></label><button>Save register</button></form>
     <form method="post" action="<%= base %>/<%= c.id %>/graduate"><%- token %>
       <label>Date received <input type="date" name="date" required></label><label>Bishop or minister <input name="minister" required></label>

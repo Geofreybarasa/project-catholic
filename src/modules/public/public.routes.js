@@ -4,6 +4,8 @@ import { hasPermission, requirePermission } from '../../middleware/permissions.j
 import { weekFor, weeklyPattern } from '../schedule/schedule.service.js';
 import { todayLiturgy } from '../workspaces/liturgy.routes.js';
 
+import { clearanceRoutes } from './clearance.routes.js';
+
 export const publicRoutes = Router();
 
 // Hide menu links the signed-in person is not allowed to use
@@ -21,6 +23,11 @@ publicRoutes.use('/institutions/:institutionId', async (req, res, next) => {
   }
   next();
 });
+
+// The old extract skipped the priest rule; certificates replace it
+publicRoutes.all(['/extract/:code', '/institutions/:institutionId/people/:personId/sacraments/extract'],
+  (req, res) => res.status(410).send('This has been replaced by Certificates.'));
+publicRoutes.use(clearanceRoutes);
 
 publicRoutes.get('/churches', async (req, res) => {
   const q = String(req.query.q ?? '').trim().slice(0, 60);

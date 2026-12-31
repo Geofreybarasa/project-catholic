@@ -15,6 +15,7 @@
     <form class="inline" method="post" action="<%= base %>/intention/<%= i.id %>"><input type="hidden" name="_csrf" value="<%= csrfToken() %>">
       <select name="status" aria-label="Status"><% ['pending','approved','completed','declined'].forEach((s) => { %><option <%- s === i.status ? 'selected' : '' %>><%= s %></option><% }) %></select>
       <select name="payment" aria-label="Offering"><% ['unpaid','paid_mpesa','paid_cash','waived'].forEach((s) => { %><option <%- s === i.payment ? 'selected' : '' %>><%= s %></option><% }) %></select>
+      <input name="code" aria-label="M-Pesa code" placeholder="M-Pesa code" value="<%= i.mpesa_code || '' %>">
       <button>Save</button></form></div>
 <% }) %>
 <% [['intention', 'Record a walk-in intention'], ['care', 'Record a call or visit']].forEach(([what, label]) => { %>

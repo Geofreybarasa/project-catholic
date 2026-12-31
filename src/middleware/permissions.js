@@ -8,6 +8,7 @@ export async function hasPermission(userId, permission, institutionId) {
      JOIN users u ON u.id = a.user_id
      WHERE a.user_id = $1 AND p.permission = $2 AND u.status = 'active'
        AND a.institution_id = $3 AND a.unit_id IS NULL
+       AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.institution_id = $3 AND w.status = 'suspended')
        AND a.starts_at <= now() AND (a.ends_at IS NULL OR a.ends_at > now())
        -- A priest signs only after the diocese has verified him
        AND NOT (r.name IN ('parish_priest', 'assistant_priest') AND u.clergy_verified_at IS NULL

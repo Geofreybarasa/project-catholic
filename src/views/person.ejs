@@ -1,7 +1,7 @@
 <%- include('partials/panel-top', { title: person.full_name, active: 'members' }) %>
 <% const base = '/institutions/' + parishId + '/people'; %>
 <% const show = (v) => v ? String(v).replaceAll('_', ' ') : 'Not recorded'; %>
-<p><a href="<%= base %>">← Back to Members</a> · <a href="<%= base %>/<%= person.id %>/edit">Edit details</a> · <a href="<%= base %>/<%= person.id %>/sacraments">Sacraments</a></p>
+<p><a href="<%= base %>">← Back to Members</a> · <a href="<%= base %>/<%= person.id %>/edit">Edit details</a> · <a href="<%= base %>/<%= person.id %>/clearance">Clearance</a> · <a href="<%= base %>/<%= person.id %>/sacraments">Sacraments</a></p>
 <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
 <dl class="card details">
   <% [['Gender', person.gender], ['Date of birth', person.date_of_birth], ['Phone', person.phone], ['Email', person.email],

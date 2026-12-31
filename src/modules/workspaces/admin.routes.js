@@ -80,3 +80,22 @@ adminRoutes.get(`${base}/audit`, can, async (req, res) => {
      ORDER BY l.id DESC LIMIT 51 OFFSET $2`, [search(q), (page - 1) * 50]);
   res.render('admin-audit', { rows: rows.slice(0, 50), more: rows.length > 50, page, q, nationalId: num(req.params.institutionId) });
 });
+
+async function directory(req, res, status = 200, message = '') {
+  const q = String(req.query.q ?? '').trim().slice(0, 80);
+  const { rows } = await pool.query(
+    `SELECT i.id, i.name, i.type, w.status FROM institutions i LEFT JOIN workspaces w ON w.institution_id = i.id
+     WHERE i.name ILIKE $1 ORDER BY (w.status = 'active'), i.type, i.name LIMIT 100`, [search(q)]);
+  res.status(status).render('admin-directory', { rows, q, message, nationalId: num(req.params.institutionId) });
+}
+adminRoutes.get(`${base}/directory`, can, (req, res) => directory(req, res));
+adminRoutes.post(`${base}/directory/:targetId`, can, async (req, res) => {
+  const target = num(req.params.targetId);
+  const status = req.body?.status === 'suspended' ? 'suspended' : 'active';
+  if (target === num(req.params.institutionId)) return directory(req, res, 400, 'The national workspace cannot be suspended.');
+  const done = await pool.query('UPDATE workspaces SET status = $2 WHERE institution_id = $1', [target, status]);
+  if (done.rowCount) {
+    await pool.query('INSERT INTO audit_logs (actor_id, institution_id, action) VALUES ($1,$2,$3)', [req.session.userId, target, `workspace.${status}`]);
+  }
+  return directory(req, res, done.rowCount ? 200 : 404, done.rowCount ? `Now ${status}.` : 'No workspace for this institution.');
+});
