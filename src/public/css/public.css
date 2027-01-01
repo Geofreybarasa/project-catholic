@@ -1,0 +1,83 @@
+.public-page { background: #f7f8f5; color: #182821; }
+.public-page a { color: #1d6249; }
+.public-nav { min-height: 74px; padding: 12px max(24px, calc((100vw - 1180px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 24px; background: #fff; color: #182821; border-bottom: 1px solid #e0e7e1; }
+.public-nav nav { display: flex; gap: 26px; align-items: center; }
+.public-nav nav a, .public-nav .brand { text-decoration: none; }
+.public-nav nav a { color: #35463d; font-size: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #1b3c2d !important; }
+.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: white; background: #176044; border-radius: 12px; font-size: 22px; }
+.brand strong, .brand small { display: block; line-height: 1.2; }
+.brand small { margin-top: 4px; color: #65746b; font-size: 11px; }
+.public-nav .button, .public-page .button { display: inline-flex; justify-content: center; align-items: center; min-height: 42px; border-radius: 8px; background: #176044; color: #fff; padding: 0 14px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.portal-main { max-width: 1180px; padding: 36px 24px 70px; margin: 0 auto; }
+.hero { display: grid; grid-template-columns: 1.5fr .8fr; align-items: center; gap: 40px; padding: 42px; border-radius: 20px; background: #eaf2eb; }
+.hero h1, .info-page h1 { max-width: 680px; margin: 6px 0 12px; color: #19392b; font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -.035em; }
+.hero-copy > p:not(.eyebrow) { color: #52645a; }
+.eyebrow { margin: 0 0 8px; color: #43745b; font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.parish-search { margin-top: 26px; }
+.search-row { display: flex; gap: 8px; }
+.search-row input { flex: 1; min-width: 0; }
+.search-row button { padding: 0 17px; }
+.liturgical-card { padding: 24px; border: 1px solid #d5e2d6; border-radius: 14px; background: #fff; }
+.liturgical-card h2 { margin: 12px 0 6px; font-size: 22px; }
+.liturgical-card p:not(.eyebrow) { color: #5c6c62; }
+.colour-badge { display: inline-block; margin-top: 8px; border-radius: 99px; padding: 5px 11px; background: #e8eee8; color: #294734; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.colour-white { background: #f2efe1; }.colour-green { background: #e1f1e5; }.colour-purple { background: #eee6f6; }.colour-red { background: #f8e3e0; }.colour-rose { background: #f7e5ed; }
+.content-section { margin-top: 58px; scroll-margin-top: 20px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+.section-heading h2, .content-section > h2, .verify-strip h2 { margin: 0; color: #19392b; font-size: 28px; }
+.filter-row { display: flex; gap: 8px; margin-bottom: 15px; }
+.filter-pill { min-height: 38px; padding: 0 14px; border: 1px solid #cad8ce; border-radius: 99px; color: #294734; background: #fff; }
+.filter-pill.is-selected { color: #fff; background: #236448; }
+.directory-layout { display: grid; grid-template-columns: minmax(300px, .85fr) 1.15fr; gap: 18px; align-items: start; }
+.parish-results { display: grid; gap: 10px; max-height: 600px; overflow: auto; padding-right: 4px; }
+.parish-card, .announcement-card, .community-grid article { padding: 18px; border: 1px solid #dfe6e0; border-radius: 12px; background: #fff; }
+.parish-card h3, .announcement-card h3 { margin: 0 0 5px; font-size: 18px; }
+.parish-card h3 a { text-decoration: none; }
+.parish-card p { margin: 5px 0; }
+.mass-preview { font-size: 14px; }
+.card-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+.public-page .card-actions .button { min-height: 36px; padding: 0 11px; font-size: 13px; }
+.text-action { font-size: 13px; font-weight: 650; }
+.parish-map { min-height: 420px; height: 600px; position: relative; z-index: 0; border: 1px solid #cbd8cd; border-radius: 12px; overflow: hidden; background: #e8eee9; }
+.map-fallback { padding: 20px; color: #52645a; }
+.announcement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.announcement-body { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; white-space: pre-line; }
+.verify-strip { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 25px; margin-top: 60px; padding: 28px; border-radius: 15px; color: #fff; background: #1c4935; }
+.verify-strip h2, .verify-strip .eyebrow { color: #fff; }
+.verify-strip p { margin-bottom: 0; color: #dceae0; }
+.verify-strip label { color: #fff; }
+.verify-strip input { border-color: #dce6de; }
+.public-footer { padding: 38px max(24px, calc((100vw - 1180px) / 2)) 18px; background: #e9efea; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 30px; }
+.footer-grid section { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.footer-grid h2 { margin: 0 0 4px; color: #19392b; font-size: 14px; }
+.footer-grid p { margin: 4px 0; font-size: 13px; }
+.footer-grid a:not(.brand) { font-size: 13px; }
+.footer-brand { margin-bottom: 4px; text-decoration: none; }
+.footer-end { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #d4ded5; color: #637168; font-size: 12px; }
+.parish-detail { max-width: 980px; }
+.parish-hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px; border-radius: 16px; background: #eaf2eb; }
+.parish-hero h1 { margin: 0; font-size: clamp(32px, 5vw, 46px); color: #19392b; }
+.welcome-card { padding: 20px; border-left: 4px solid #438161; background: #fff; }
+.schedule-list { margin-top: 16px; border-top: 1px solid #dbe4dc; }
+.schedule-row { display: grid; grid-template-columns: 1fr 1.2fr auto; align-items: center; gap: 18px; padding: 13px 4px; border-bottom: 1px solid #dbe4dc; }
+.schedule-row div strong, .schedule-row div span { display: block; text-transform: capitalize; }
+.schedule-row div span { color: #65746b; font-size: 13px; }
+.schedule-note { margin: 0; color: #5d4d21; font-size: 13px; }
+.table-wrap { margin-top: 14px; overflow: auto; background: #fff; border: 1px solid #dfe6e0; border-radius: 10px; }
+.table-wrap table { width: 100%; border-collapse: collapse; text-align: left; }
+.table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid #e7ece8; text-transform: capitalize; }
+.table-wrap th { color: #4a6051; font-size: 13px; }
+.community-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.community-grid h3 { margin-top: 0; }.community-grid p { margin-bottom: 14px; }
+.info-page { max-width: 820px; min-height: 65vh; }
+.info-page h1 { font-size: clamp(34px, 5vw, 48px); margin-bottom: 28px; }
+.info-page h2 { margin: 30px 0 7px; color: #19392b; font-size: 21px; }
+.info-page p, .info-page li { max-width: 760px; color: #415248; }
+.info-page .lead { font-size: 19px; line-height: 1.6; }
+.info-page li { margin: 8px 0; }
+.empty-state { padding: 24px; border: 1px dashed #bdccbf; border-radius: 12px; background: #fff; }
+.compact-footer { display: flex; justify-content: center; gap: 20px; }
+@media (max-width: 800px) { .public-nav { flex-wrap: wrap; padding: 12px 18px; }.public-nav nav { order: 3; width: 100%; justify-content: center; gap: 16px; overflow: auto; }.public-nav nav a { white-space: nowrap; }.hero { grid-template-columns: 1fr; padding: 26px; gap: 20px; }.directory-layout, .verify-strip { grid-template-columns: 1fr; }.parish-map { height: 400px; }.announcement-grid { grid-template-columns: 1fr 1fr; }.footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .portal-main { padding: 22px 16px 48px; }.nav-login { min-height: 38px !important; }.public-nav nav { justify-content: flex-start; font-size: 13px; }.search-row { flex-direction: column; }.search-row button { min-height: 44px; }.section-heading { align-items: flex-start; flex-direction: column; }.announcement-grid, .community-grid, .footer-grid { grid-template-columns: 1fr; }.parish-map { height: 340px; min-height: 340px; }.parish-hero { align-items: flex-start; flex-direction: column; padding: 22px; }.schedule-row { grid-template-columns: 1fr 1fr; gap: 8px; }.schedule-note { grid-column: 1 / -1; }.verify-strip { padding: 22px; }.public-footer { padding: 28px 18px 16px; } }

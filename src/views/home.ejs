@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mkatoliki — Catholic Church in Kenya</title>
+  <link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/public.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="/js/public-portal.js"></script>
+</head>
+<body class="public-page">
+  <header class="public-nav"><a class="brand" href="/" aria-label="Mkatoliki home"><span class="brand-mark">✝</span><span><strong>Mkatoliki</strong><small>Catholic Church in Kenya</small></span></a>
+    <nav aria-label="Main navigation"><a href="#directory">Find a parish</a><a href="#announcements">Announcements</a><a href="#verify">Verify certificate</a><a href="/about">About</a></nav>
+    <a class="button nav-login" href="/login">Sign in</a>
+  </header>
+  <main class="portal-main">
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow">WELCOME · KARIBU</p><h1>Find a Catholic church and Mass near you</h1><p>Discover parishes, service times, and church communities across Kenya.</p>
+        <form class="parish-search" method="get" action="/" role="search"><label for="parish-query">Search by parish, town, county, or diocese</label><div class="search-row"><input id="parish-query" name="q" value="<%= q %>" placeholder="e.g. Nyali, Mombasa, St Jude"><button>Search parishes</button></div></form>
+      </div>
+      <aside class="liturgical-card" aria-label="Today's liturgical celebration"><p class="eyebrow">TODAY IN THE CHURCH</p><h2><%= liturgy.title %></h2><p><%= liturgy.meaning %></p><span class="colour-badge colour-<%= liturgy.colour %>"><%= liturgy.colour %></span></aside>
+    </section>
+
+    <section id="directory" class="content-section">
+      <div class="section-heading"><div><p class="eyebrow">YOUR LOCAL CHURCH</p><h2>Parish directory</h2></div><p class="hint"><%= parishes.length %> parishes shown</p></div>
+      <div class="filter-row" aria-label="Parish filters"><button type="button" class="filter-pill is-selected" data-filter="all">All parishes</button><button type="button" class="filter-pill" data-filter="sunday">Sunday Mass times</button></div>
+      <% if (!parishes.length) { %><div class="empty-state"><h3>No parishes found</h3><p>Try another parish name, town, county, or diocese.</p></div><% } else { %>
+      <div class="directory-layout"><div class="parish-results" id="parish-results">
+        <% parishes.forEach((p) => { %><article class="parish-card" data-parish-card data-sunday="<%= p.sunday_mass ? 'yes' : 'no' %>" data-lat="<%= p.latitude ?? '' %>" data-lng="<%= p.longitude ?? '' %>">
+          <h3><a href="/parishes/<%= p.id %>"><%= p.name %></a></h3><p class="hint"><%= [p.diocese, p.town, p.county].filter(Boolean).join(' · ') || 'Kenya' %></p>
+          <p class="mass-preview"><strong>Sunday Mass</strong> <%= p.sunday_mass ? p.sunday_mass : 'Contact the parish for times' %></p>
+          <div class="card-actions"><a class="button" href="/parishes/<%= p.id %>">Parish &amp; Mass times</a><% if (p.latitude && p.longitude) { %><a class="text-action" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=<%= p.latitude %>,<%= p.longitude %>">Get directions ↗</a><% } %></div>
+        </article><% }) %>
+      </div><div id="parish-map" class="parish-map" role="region" aria-label="Map of parishes in Kenya"><p class="map-fallback">Loading parish map…</p></div></div><% } %>
+    </section>
+
+    <section id="announcements" class="content-section announcement-section"><div class="section-heading"><div><p class="eyebrow">ACROSS KENYA</p><h2>Church announcements</h2></div></div>
+      <% if (!announcements.length) { %><p class="hint">No public announcements have been published yet.</p><% } else { %><div class="announcement-grid"><% announcements.slice(0, 3).forEach((a) => { %><article class="announcement-card"><p class="eyebrow"><%= a.institution %> · <%= a.date %></p><h3><%= a.title %></h3><p class="announcement-body"><%= a.body %></p></article><% }) %></div><% } %>
+    </section>
+
+    <section id="verify" class="verify-strip"><div><p class="eyebrow">CERTIFICATE AUTHENTICITY</p><h2>Verify a church certificate</h2><p>Check whether a baptismal extract or other certificate issued through Mkatoliki is authentic.</p></div><form action="/check-certificate" method="get"><label for="certificate-code">Verification code or link</label><div class="search-row"><input id="certificate-code" name="code" required placeholder="Paste the code or certificate link"><button>Verify</button></div></form></section>
+  </main>
+  <footer class="public-footer"><div class="footer-grid"><section><a class="brand footer-brand" href="/"><span class="brand-mark">✝</span><span><strong>Mkatoliki</strong><small>Catholic Church in Kenya</small></span></a><p>Connecting Small Christian Communities, parishes, and dioceses across Kenya.</p><p class="hint">Jumuiya → Outstation → Parish → Deanery → Diocese → Province → National</p></section><section><h2>Public services</h2><a href="#directory">Find a parish</a><a href="#verify">Verify a certificate</a><a href="/login">Member and staff sign in</a></section><section><h2>About</h2><a href="/about">About Mkatoliki</a><a href="/about#onboarding">Parish onboarding</a><a href="/about#onboarding">Contact support</a></section><section><h2>Trust &amp; governance</h2><a href="/privacy">Privacy notice</a><a href="/terms">Terms and canonical governance</a><p class="hint">Sacramental registers remain under the authority of each parish priest and diocesan bishop.</p></section></div><p class="footer-end">© Mkatoliki · Serving Catholic communities in Kenya</p></footer>
+</body></html>
