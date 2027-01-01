@@ -36,7 +36,16 @@ export const app = express();
 
 app.set('view engine', 'ejs');
 app.set('views', path('./views'));
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+      'script-src': ["'self'", 'https://unpkg.com'],
+      'style-src': ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+      'img-src': ["'self'", 'data:', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
+    },
+  },
+}));
 app.use(express.static(path('./public')));
 app.use(session({
   store: new PgStore({ pool }),
@@ -72,8 +81,6 @@ app.use(careRoutes);
 app.use(formationRoutes);
 app.use(clergyRoutes);
 app.use(jumuiyaRoutes);
-
-app.get('/', (req, res) => res.redirect(req.session.userId ? '/my' : '/login'));
 
 app.get('/health', async (req, res) => {
   try {
