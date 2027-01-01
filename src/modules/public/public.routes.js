@@ -29,6 +29,81 @@ publicRoutes.all(['/extract/:code', '/institutions/:institutionId/people/:person
   (req, res) => res.status(410).send('This has been replaced by Certificates.'));
 publicRoutes.use(clearanceRoutes);
 
+const likePattern = (value) => `%${String(value ?? '').trim().replace(/[\\%_]/g, '\\$&')}%`;
+
+async function publicAnnouncements(institutionId = null) {
+  return withScope({}, async (db) => (await db.query(
+    `SELECT a.id, a.title, a.body, to_char(a.publish_at, 'DD Mon YYYY') AS date,
+            i.name AS institution, i.type AS level
+     FROM announcements a JOIN institutions i ON i.id = a.institution_id
+     WHERE a.audience = 'public' AND a.status = 'published' AND a.publish_at <= now()
+       AND ($1::bigint IS NOT NULL OR i.type IN ('national','province','diocese'))
+       AND ($1::bigint IS NULL OR a.institution_id IN (
+         WITH RECURSIVE chain AS (
+           SELECT id, parent_id FROM institutions WHERE id = $1
+           UNION ALL SELECT p.id, p.parent_id FROM institutions p JOIN chain c ON p.id = c.parent_id
+         ) SELECT id FROM chain
+       ))
+     ORDER BY a.publish_at DESC LIMIT 12`, [institutionId])).rows);
+}
+
+async function parishDirectory(q = '') {
+  const { rows } = await pool.query(
+    `SELECT p.id, p.name, p.town, p.county, p.latitude, p.longitude,
+            d.name AS diocese,
+            (SELECT to_char(s.start_time, 'HH24:MI') FROM service_schedules s
+             WHERE s.parish_id = p.id AND s.day_of_week = 0 AND s.service_type = 'mass'
+             ORDER BY s.start_time LIMIT 1) AS sunday_mass
+     FROM institutions p
+     JOIN workspaces w ON w.institution_id = p.id AND w.status = 'active'
+     LEFT JOIN institutions parent ON parent.id = coalesce(p.deanery_id, p.parent_id)
+     LEFT JOIN institutions d ON d.id = CASE WHEN parent.type = 'deanery' THEN parent.parent_id ELSE parent.id END
+     WHERE p.type = 'parish' AND ($1 = '%%' OR p.name ILIKE $1 OR coalesce(p.town, '') ILIKE $1
+       OR coalesce(p.county, '') ILIKE $1 OR coalesce(d.name, '') ILIKE $1)
+     ORDER BY p.name LIMIT 200`, [likePattern(q)]);
+  return rows;
+}
+
+publicRoutes.get('/', async (req, res) => {
+  const q = String(req.query.q ?? '').trim().slice(0, 60);
+  const [parishes, announcements, liturgy] = await Promise.all([
+    parishDirectory(q), publicAnnouncements(), todayLiturgy(),
+  ]);
+  res.render('home', { q, parishes, announcements, liturgy: liturgy ?? {
+    title: 'Today’s Catholic celebration', colour: 'green', meaning: 'Liturgical information has not been added for today.',
+  } });
+});
+
+publicRoutes.get('/parishes/:id', async (req, res) => {
+  const id = Number(req.params.id) || 0;
+  const { rows } = await pool.query(
+    `SELECT p.id, p.name, p.town, p.county, p.contact, p.latitude, p.longitude,
+            d.name AS diocese, s.welcome_message
+     FROM institutions p
+     JOIN workspaces w ON w.institution_id = p.id AND w.status = 'active'
+     LEFT JOIN institutions parent ON parent.id = coalesce(p.deanery_id, p.parent_id)
+     LEFT JOIN institutions d ON d.id = CASE WHEN parent.type = 'deanery' THEN parent.parent_id ELSE parent.id END
+     LEFT JOIN institution_settings s ON s.institution_id = p.id
+     WHERE p.id = $1 AND p.type = 'parish'`, [id]);
+  const parish = rows[0];
+  if (!parish) return res.status(404).render('public-info', { title: 'Parish not found', page: 'not-found' });
+  const [week, pattern, units, announcements, leaders] = await Promise.all([
+    weekFor(id), weeklyPattern(id),
+    pool.query("SELECT id, type, name, latitude, longitude FROM parish_units WHERE parish_id = $1 AND type IN ('outstation','jumuiya') ORDER BY type, name", [id]),
+    publicAnnouncements(id),
+    pool.query("SELECT title, full_name FROM leader_profiles WHERE institution_id = $1 AND category = 'priest' AND ended_on IS NULL ORDER BY sort_order, id LIMIT 1", [id]),
+  ]);
+  return res.render('public-parish', {
+    parish, week, pattern, units: units.rows, announcements,
+    priest: leaders.rows[0] ?? null,
+    liturgy: await todayLiturgy(),
+  });
+});
+
+publicRoutes.get('/about', (req, res) => res.render('public-info', { title: 'About Mkatoliki', page: 'about' }));
+publicRoutes.get('/privacy', (req, res) => res.render('public-info', { title: 'Privacy', page: 'privacy' }));
+publicRoutes.get('/terms', (req, res) => res.render('public-info', { title: 'Terms of use', page: 'terms' }));
+
 publicRoutes.get('/churches', async (req, res) => {
   const q = String(req.query.q ?? '').trim().slice(0, 60);
   const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
